@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Карта физики v2.6 — 63 модуля физики, надслой химии и приложения по Арфкену</title>
+  <title>Interactive Physics Map v2.6 — 63 Physics Modules, Chemistry Overlay & Arfken JIT Math</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     /* Standalone browser theme fallbacks (Drive copy) */
@@ -65,18 +65,18 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="space-y-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base sm:text-lg font-semibold tracking-tight">Интерактивная карта физики</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] font-mono">02_CURRICULUM_GRAPH v2.6 · JSON v1.4</span>
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight">Interactive Physics Map</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)] font-mono">CURRICULUM GRAPH v2.6 · JSON v1.4</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">
-            63 модуля физики (229 тем) + подключаемый надслой химии C0–C12 (13 модулей, 50 тем) · свёрнутые приложения Арфкена 7/6 изд.
+            63 physics modules (229 topics) + toggleable Chemistry overlay C0–C12 (13 modules, 50 topics) · collapsible Arfken 7th/6th ed. JIT math appendices
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <input id="searchInput" type="search" placeholder="Поиск модуля, темы или моста..."
+          <input id="searchInput" type="search" placeholder="Search module, topic, or bridge..."
             class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] text-xs w-56 sm:w-64 focus:outline-none focus:border-[var(--primary)]" />
           <button id="resetBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] text-xs cursor-pointer">
-            Сбросить
+            Reset
           </button>
         </div>
       </div>
@@ -85,20 +85,20 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
           <button data-tab="graph" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">
-            1. Карта пересечений (Граф)
+            1. Dependency Graph
           </button>
           <button data-tab="tiers" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">
-            2. Разбор области до каждой темы (L1/L2/L3)
+            2. Topic-Level Breakdown (L1/L2/L3)
           </button>
           <button data-tab="matrix" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">
-            3. Матрицы пересечений и смежных наук
+            3. Cross-Domain & Adjacent Matrices
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-1 text-xs">
-          <span class="text-[var(--muted-foreground)] mr-1">Надслой химии:</span>
-          <button data-layer="physics" class="layer-btn px-2.5 py-1 rounded-lg border cursor-pointer">Только физика</button>
-          <button data-layer="both" class="layer-btn px-2.5 py-1 rounded-lg border cursor-pointer">Физика + Химия (C)</button>
-          <button data-layer="chem_focus" class="layer-btn px-2.5 py-1 rounded-lg border cursor-pointer">Химия + фундамент</button>
+          <span class="text-[var(--muted-foreground)] mr-1">Chemistry overlay:</span>
+          <button data-layer="physics" class="layer-btn px-2.5 py-1 rounded-lg border cursor-pointer">Physics only</button>
+          <button data-layer="both" class="layer-btn px-2.5 py-1 rounded-lg border cursor-pointer">Physics + Chemistry (C)</button>
+          <button data-layer="chem_focus" class="layer-btn px-2.5 py-1 rounded-lg border cursor-pointer">Chemistry + Foundations</button>
         </div>
       </div>
 
@@ -106,13 +106,13 @@
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-2.5 pt-1 text-xs">
         <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
           <div class="text-[var(--muted-foreground)] font-medium">
-            Срезы внутри основной физики <span class="font-normal">(включая Ядерку и ФЭЧ)</span>:
+            Core Physics Tracks <span class="font-normal">(including Nuclear & HEP)</span>:
           </div>
           <div id="coreTrackBar" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
           <div class="text-[var(--muted-foreground)] font-medium">
-            Смежные и прикладные области <span class="font-normal">(Уровень 3 — соседние науки)</span>:
+            Adjacent & Applied Sciences <span class="font-normal">(Tier L3 — neighboring fields)</span>:
           </div>
           <div id="adjAreaBar" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -127,33 +127,33 @@
           <div class="flex flex-wrap items-center gap-2.5">
             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input id="chkHard" type="checkbox" checked class="accent-[var(--primary)]" />
-              <span>Жёсткие пререквизиты (hard)</span>
+              <span>Hard prerequisites</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input id="chkSoft" type="checkbox" checked class="accent-[var(--primary)]" />
-              <span>Мягкие связи (soft)</span>
+              <span>Soft links</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input id="chkCrossOnly" type="checkbox" class="accent-[var(--primary)]" />
-              <span>Только междоменные мосты</span>
+              <span>Cross-domain bridges only</span>
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[var(--muted-foreground)]">Уровень тем:</span>
-            <button data-tier-filter="all" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">Все</button>
-            <button data-tier-filter="L1" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">L1 Ядро</button>
-            <button data-tier-filter="L2" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">L2 Мосты</button>
-            <button data-tier-filter="L3" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">L3 Смежные</button>
+            <span class="text-[var(--muted-foreground)]">Topic tier:</span>
+            <button data-tier-filter="all" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">All</button>
+            <button data-tier-filter="L1" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">L1 Core</button>
+            <button data-tier-filter="L2" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">L2 Bridges</button>
+            <button data-tier-filter="L3" class="tier-filter-btn px-2 py-1 rounded border cursor-pointer">L3 Adjacent</button>
           </div>
         </div>
 
         <!-- Legend -->
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block bg-[var(--primary)]"></span>Жёсткий пререквизит (hard)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block border-t-2 border-dashed border-[var(--warning)]"></span>Мягкая связь / мост (soft)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="px-1 rounded border border-[var(--success)] text-[var(--success)] font-mono">L1</span>Ядро области</span>
-          <span class="inline-flex items-center gap-1.5"><span class="px-1 rounded border border-[var(--warning)] text-[var(--warning)] font-mono">L2</span>Мост в др. разделы</span>
-          <span class="inline-flex items-center gap-1.5"><span class="px-1 rounded border border-[var(--primary)] text-[var(--primary)] font-mono">L3</span>Вход в смежные науки</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block bg-[var(--primary)]"></span>Hard prerequisite</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block border-t-2 border-dashed border-[var(--warning)]"></span>Soft link / bridge</span>
+          <span class="inline-flex items-center gap-1.5"><span class="px-1 rounded border border-[var(--success)] text-[var(--success)] font-mono">L1</span>Domain core</span>
+          <span class="inline-flex items-center gap-1.5"><span class="px-1 rounded border border-[var(--warning)] text-[var(--warning)] font-mono">L2</span>Cross-domain bridge</span>
+          <span class="inline-flex items-center gap-1.5"><span class="px-1 rounded border border-[var(--primary)] text-[var(--primary)] font-mono">L3</span>Adjacent science gateway</span>
         </div>
 
         <!-- Graph canvas -->
@@ -167,7 +167,7 @@
         <!-- Collapsible JIT Math Appendix Bar (collapsed by default) -->
         <details id="mathBarDetails" class="math-app pt-2 border-t border-dashed border-[var(--border)] text-xs opacity-85 hover:opacity-100 transition">
           <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            <span><span class="chev mr-1">▸</span>Приложение: фильтр JIT-математики T01–T12 (Арфкен 7/6 изд.)</span>
+            <span><span class="chev mr-1">▸</span>Appendix: JIT Math Filter T01–T12 (Arfken 7th/6th ed.)</span>
             <span id="mathHint" class="text-[var(--muted-foreground)] font-mono"></span>
           </summary>
           <div class="pt-2.5 space-y-2">
@@ -188,14 +188,14 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="space-y-0.5">
-            <h2 class="text-sm font-semibold">Детальный разбор области до каждой темы (чекпойнта)</h2>
+            <h2 class="text-sm font-semibold">Granular Domain Breakdown Down to Every Topic (Checkpoint)</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
-              Для каждой темы явно показано вхождение в L1 (ядро области), L2 (междоменный мост с точными адресатами) и L3 (вход в смежные науки).
+              Each topic explicitly shows its membership in L1 (domain core), L2 (cross-domain bridge with exact target modules), and L3 (gateway to adjacent sciences).
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <button id="tierModeCols" class="px-2.5 py-1 rounded-lg border cursor-pointer">3 колонки (L1 / L2 / L3)</button>
-            <button id="tierModeTable" class="px-2.5 py-1 rounded-lg border cursor-pointer">Таблица-паспорт всех тем</button>
+            <button id="tierModeCols" class="px-2.5 py-1 rounded-lg border cursor-pointer">3 columns (L1 / L2 / L3)</button>
+            <button id="tierModeTable" class="px-2.5 py-1 rounded-lg border cursor-pointer">Passport table (all topics)</button>
           </div>
         </div>
         <div id="domainPicker" class="flex flex-wrap gap-1.5 text-xs pt-1"></div>
@@ -213,38 +213,38 @@
     <section id="view-matrix" class="hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div>
-          <h2 class="text-sm font-semibold">1. Междоменные пересечения внутри физики (Источник → Потребитель)</h2>
+          <h2 class="text-sm font-semibold">1. Cross-Domain Dependencies Within Physics (Source → Consumer)</h2>
           <p class="text-xs text-[var(--muted-foreground)]">
-            Формат ячейки: hard / soft связей. Кликни по любой ненулевой ячейке, чтобы увидеть конкретные переходы между модулями.
+            Cell format: hard / soft links. Click any non-zero cell to inspect the exact module-to-module transitions.
           </p>
         </div>
         <div class="overflow-x-auto">
           <table id="crossMatrix" class="w-full text-xs border-collapse"></table>
         </div>
         <div id="matrixDetail" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-          Выбери ячейку в матрице выше, чтобы раскрыть список переходов.
+          Select a cell in the matrix above to inspect the list of transitions.
         </div>
       </div>
 
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
         <div>
-          <h2 class="text-sm font-semibold">2. Вклад разделов физики в смежные области (Уровень 3)</h2>
+          <h2 class="text-sm font-semibold">2. Physics Domain Contributions to Adjacent Sciences (Tier L3)</h2>
           <p class="text-xs text-[var(--muted-foreground)]">
-            Сколько конкретных тем-чекпойнтов из каждой области физики питают Квантовую химию, Биофизику, Фотонику и другие соседние направления. Кликни по ячейке, чтобы увидеть список тем.
+            How many specific checkpoint topics from each physics domain feed Quantum Chemistry, Biophysics, Photonics, and other neighboring fields. Click a cell to list those topics.
           </p>
         </div>
         <div class="overflow-x-auto">
           <table id="adjMatrix" class="w-full text-xs border-collapse"></table>
         </div>
         <div id="adjMatrixDetail" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-          Выбери ячейку в матрице смежных областей, чтобы увидеть точный список тем-мостов.
+          Select a cell in the adjacent-sciences matrix to see the exact list of bridge topics.
         </div>
       </div>
 
       <details class="math-app bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-4 opacity-90 hover:opacity-100 transition">
         <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-          <span><span class="chev mr-1">▸</span>Приложение: сводная матрица JIT-математики T01–T12 и соответствие Арфкену 7/6 изд. (VERIFIED_SOURCE)</span>
-          <span class="font-mono text-xs">раскрыть</span>
+          <span><span class="chev mr-1">▸</span>Appendix: Summary Matrix of JIT Math T01–T12 & Arfken 7th/6th ed. Mapping</span>
+          <span class="font-mono text-xs">expand</span>
         </summary>
         <div class="pt-3 overflow-x-auto">
           <table id="mathMatrix" class="w-full text-xs border-collapse"></table>
@@ -256,145 +256,145 @@
 
   <script>
     // =========================================================================
-    // DATA — 02_CURRICULUM_GRAPH v2.3 / schema v1.1 (60 modules, 217 topics)
+    // DATA — CURRICULUM GRAPH v2.6 / schema v1.4 (63 physics + 13 chemistry = 76 modules, 279 topics)
     // =========================================================================
     const DOMAINS = [
-      { id: 'M', name: 'Механика и сплошные среды', short: 'Механика (M)', role: 'Основная физика', color: 'var(--chart-1)' },
-      { id: 'E', name: 'Электродинамика, оптика и плазма', short: 'Электродин. (E)', role: 'Основная физика', color: 'var(--chart-2)' },
-      { id: 'Q', name: 'Квантовая механика, Ядерка, КТП и ФЭЧ', short: 'Кванты/ФЭЧ (Q)', role: 'Основная физика', color: 'var(--chart-3)' },
-      { id: 'A', name: 'Статфизика и кинетика', short: 'Статфиз. (A)', role: 'Основная физика', color: 'var(--chart-4)' },
-      { id: 'B', name: 'ОТО и гравитация', short: 'ОТО (B)', role: 'Основная физика', color: 'var(--chart-5)' },
-      { id: 'G', name: 'Релятивистская астрофизика', short: 'Астрофиз. (G)', role: 'Основная физика (мосты)', color: 'var(--chart-6)' },
-      { id: 'R', name: 'Радиоэлектроника и приборы', short: 'РЭЛ (R)', role: 'Эксперимент и приборы', color: 'var(--primary)' },
-      { id: 'C', name: 'Химия (надслой C0–C12)', short: 'Химия (C)', role: 'Надслой над физикой', color: 'var(--chart-2)', isOverlay: true },
+      { id: 'M', name: 'Classical Mechanics & Continuum', short: 'Mechanics (M)', role: 'Core Physics', color: 'var(--chart-1)' },
+      { id: 'E', name: 'Electrodynamics, Optics & Plasma', short: 'Electrodyn. (E)', role: 'Core Physics', color: 'var(--chart-2)' },
+      { id: 'Q', name: 'Quantum Mechanics, Nuclear, QFT & HEP', short: 'Quantum/HEP (Q)', role: 'Core Physics', color: 'var(--chart-3)' },
+      { id: 'A', name: 'Stat. Physics, Kinetics & Cond. Matter', short: 'StatPhys/CM (A)', role: 'Core Physics', color: 'var(--chart-4)' },
+      { id: 'B', name: 'General Relativity & Cosmology', short: 'GR (B)', role: 'Core Physics', color: 'var(--chart-5)' },
+      { id: 'G', name: 'Relativistic Astrophysics', short: 'Astro (G)', role: 'Core Physics (bridges)', color: 'var(--chart-6)' },
+      { id: 'R', name: 'Electronics, Microwave & Photonics', short: 'Instrumentation (R)', role: 'Experiment & Devices', color: 'var(--primary)' },
+      { id: 'C', name: 'Chemistry (Overlay C0–C12)', short: 'Chemistry (C)', role: 'Overlay above physics', color: 'var(--chart-2)', isOverlay: true },
     ];
 
     const MATH_TOOLS = [
-      { id: 'T01', title: 'Матанализ и асимптотика', scope: 'Производные, интегралы, ряды, пределы, оценки', a7: 'Ch. 1 (§1.1–1.6, §1.9–1.11), Ch. 12 (§12.6–12.7), Ch. 13 (§13.1–13.4)', a6: 'Ch. 5, Ch. 7 (§7.3–7.4), Ch. 8' },
-      { id: 'T02', title: 'Линейная алгебра', scope: 'Матрицы, спектры, эрмитовы операторы, квадратичные формы', a7: 'Ch. 2 (§2.1–2.2), Ch. 5 (§5.1–5.7), Ch. 6 (§6.1–6.5)', a6: 'Ch. 3, Ch. 10 (§10.4)' },
-      { id: 'T03', title: 'ОДУ и устойчивость', scope: 'Начальные задачи, фазовые портреты, особые точки', a7: 'Ch. 7 (§7.1–7.8), Ch. 8 (§8.1–8.4)', a6: 'Ch. 9 (§9.1–9.6), Ch. 18 (Nonlinear & Chaos)' },
-      { id: 'T04', title: 'Векторный анализ и ТФКП', scope: 'div/rot/grad, интегральные теоремы, вычеты', a7: 'Ch. 3 (§3.1–3.10), Ch. 11 (§11.1–11.8), Ch. 12 (§12.8)', a6: 'Ch. 1, Ch. 2 (§2.1–2.5), Ch. 6–7' },
-      { id: 'T05', title: 'УЧП и краевые задачи', scope: 'Разделение переменных, Фурье, спецфункции, функции Грина', a7: 'Ch. 8–10, Ch. 14–15, Ch. 18 (§18.1–18.6), Ch. 19, Ch. 21', a6: 'Ch. 9–14, Ch. 16' },
-      { id: 'T06', title: 'Вариационное исчисление', scope: 'Функционалы, Эйлер–Лагранж, граничные условия', a7: 'Ch. 22 (§22.1–22.4), Ch. 8 (§8.4)', a6: 'Ch. 17, Ch. 10 (§10.5)' },
-      { id: 'T07', title: 'Геометрия и формы', scope: 'Многообразия, касательные пространства, 2-формы, симплектика', a7: 'Ch. 4 (§4.3–4.7: General Coords, Jacobians, Forms)', a6: 'Ch. 2 (§2.6–2.10) + Fecko / Дубровин' },
-      { id: 'T08', title: 'Вероятности и статистика', scope: 'Распределения, флуктуации, формула Стирлинга', a7: 'Ch. 23 (§23.1–23.7), Ch. 13 (§13.4 Stirling, §13.5 Zeta)', a6: 'Ch. 19, Ch. 8 (§8.1–8.5)' },
-      { id: 'T09', title: 'Группы и представления', scope: 'SO(3), SU(2), SU(3), SL(2,C), алгебры Ли', a7: 'Ch. 16 (§16.1–16.3), Ch. 17 (§17.1–17.10)', a6: 'Ch. 4 (Group Theory), Ch. 12 (§12.7)' },
-      { id: 'T10', title: 'Тензоры и кривизна', scope: 'Метрика g_μν, ковариантная производная, Γ, тензор Римана', a7: 'Ch. 4 (§4.1–4.4), Ch. 17 (§17.8–17.9 Lorentz)', a6: 'Ch. 2 (§2.6–2.11), Ch. 4 (§4.4)' },
-      { id: 'T11', title: 'Фурье и Лаплас', scope: 'Спектры, свёртка, передаточные функции, частотный анализ', a7: 'Ch. 19 (§19.1–19.3), Ch. 20 (§20.1–20.10), Ch. 12 (§12.8)', a6: 'Ch. 14–15, Ch. 7 (§7.2)' },
-      { id: 'T12', title: 'Численные методы', scope: 'Интегрирование ОДУ, контроль погрешностей, симуляции', a7: 'Ch. 1 (§1.5–1.6), Ch. 18 (§18.4 Chebyshev), Ch. 20 (§20.6 DFT)', a6: 'Ch. 13 (§13.3), Ch. 14 (§14.6), Ch. 18 (Chaos)' },
+      { id: 'T01', title: 'Calculus & Asymptotics', scope: 'Derivatives, integrals, series, limits, order-of-magnitude estimates', a7: 'Ch. 1 (§1.1–1.6, §1.9–1.11), Ch. 12 (§12.6–12.7), Ch. 13 (§13.1–13.4)', a6: 'Ch. 5, Ch. 7 (§7.3–7.4), Ch. 8' },
+      { id: 'T02', title: 'Linear Algebra', scope: 'Matrices, spectra, Hermitian operators, quadratic forms', a7: 'Ch. 2 (§2.1–2.2), Ch. 5 (§5.1–5.7), Ch. 6 (§6.1–6.5)', a6: 'Ch. 3, Ch. 10 (§10.4)' },
+      { id: 'T03', title: 'ODEs & Stability', scope: 'Initial value problems, phase portraits, fixed points, bifurcations', a7: 'Ch. 7 (§7.1–7.8), Ch. 8 (§8.1–8.4)', a6: 'Ch. 9 (§9.1–9.6), Ch. 18 (Nonlinear & Chaos)' },
+      { id: 'T04', title: 'Vector & Complex Analysis', scope: 'div/curl/grad, integral theorems, residues, contour integration', a7: 'Ch. 3 (§3.1–3.10), Ch. 11 (§11.1–11.8), Ch. 12 (§12.8)', a6: 'Ch. 1, Ch. 2 (§2.1–2.5), Ch. 6–7' },
+      { id: 'T05', title: 'PDEs & Boundary Value Problems', scope: 'Separation of variables, Fourier methods, special functions, Green functions', a7: 'Ch. 8–10, Ch. 14–15, Ch. 18 (§18.1–18.6), Ch. 19, Ch. 21', a6: 'Ch. 9–14, Ch. 16' },
+      { id: 'T06', title: 'Calculus of Variations', scope: 'Functionals, Euler–Lagrange equations, boundary variations', a7: 'Ch. 22 (§22.1–22.4), Ch. 8 (§8.4)', a6: 'Ch. 17, Ch. 10 (§10.5)' },
+      { id: 'T07', title: 'Differential Geometry & Forms', scope: 'Manifolds, tangent spaces, 2-forms, symplectic geometry', a7: 'Ch. 4 (§4.3–4.7: General Coords, Jacobians, Forms)', a6: 'Ch. 2 (§2.6–2.10) + Fecko / Dubrovin' },
+      { id: 'T08', title: 'Probability & Statistics', scope: 'Distributions, fluctuations, Stirling approximation, stochastic processes', a7: 'Ch. 23 (§23.1–23.7), Ch. 13 (§13.4 Stirling, §13.5 Zeta)', a6: 'Ch. 19, Ch. 8 (§8.1–8.5)' },
+      { id: 'T09', title: 'Groups & Representations', scope: 'SO(3), SU(2), SU(3), SL(2,C), Lie algebras, irreducible reps', a7: 'Ch. 16 (§16.1–16.3), Ch. 17 (§17.1–17.10)', a6: 'Ch. 4 (Group Theory), Ch. 12 (§12.7)' },
+      { id: 'T10', title: 'Tensors & Curvature', scope: 'Metric g_μν, covariant derivative, Christoffel symbols Γ, Riemann tensor', a7: 'Ch. 4 (§4.1–4.4), Ch. 17 (§17.8–17.9 Lorentz)', a6: 'Ch. 2 (§2.6–2.11), Ch. 4 (§4.4)' },
+      { id: 'T11', title: 'Fourier & Laplace Transforms', scope: 'Spectra, convolution, transfer functions, frequency-domain analysis', a7: 'Ch. 19 (§19.1–19.3), Ch. 20 (§20.1–20.10), Ch. 12 (§12.8)', a6: 'Ch. 14–15, Ch. 7 (§7.2)' },
+      { id: 'T12', title: 'Numerical Methods', scope: 'ODE integrators, error control, DFT, computational experiments', a7: 'Ch. 1 (§1.5–1.6), Ch. 18 (§18.4 Chebyshev), Ch. 20 (§20.6 DFT)', a6: 'Ch. 13 (§13.3), Ch. 14 (§14.6), Ch. 18 (Chaos)' },
     ];
 
     const DOMAIN_ARFKEN = {
-      M: { a7: 'Ch. 3 (§3.1–3.4, §3.10), Ch. 4 (§4.1–4.7), Ch. 6 (§6.3–6.4), Ch. 7 (§7.2–7.8), Ch. 18 (§18.8), Ch. 22', a6: 'Ch. 1–3, Ch. 9, Ch. 14 (§14.7 Mathieu), Ch. 17, Ch. 18 (Chaos)', note: 'Вариационное исчисление (Ch. 22 / 6th Ch. 17), нормальные моды (Ch. 6), эллиптические интегралы (§18.8) и дифф. формы (§4.5–4.7). Уникально в 6-м изд.: ур. Матьё (§14.7) и хаос (Ch. 18).' },
-      E: { a7: 'Ch. 3 (§3.5–3.10), Ch. 4 (§4.1–4.2), Ch. 9–10, Ch. 11–12 (§11.7–11.8, §12.8), Ch. 14–15, Ch. 17 (§17.8–17.9), Ch. 20', a6: 'Ch. 1–2, Ch. 4 (§4.4), Ch. 6–7, Ch. 9, Ch. 11–12, Ch. 15', note: 'Векторный анализ и криволинейные координаты (Ch. 3), краевые задачи и ф-ции Грина (Ch. 9–10), Бессель и Лежандр (Ch. 14–15), Крамерс–Крониг (§12.8), Лоренц (§17.8–17.9).' },
-      Q: { a7: 'Ch. 1 (§1.11 δ), Ch. 5–6, Ch. 8 (Sturm–Liouville), Ch. 10, Ch. 11–12, Ch. 14–18 (Bessel/Legendre/Ang.Mom/Groups/Hermite/Laguerre), Ch. 21–22', a6: 'Ch. 3–4, Ch. 6–7, Ch. 10–13, Ch. 16 (Integral Eqs), Ch. 17', note: 'Гильбертово пространство и операторы (Ch. 5–6, 8), Эрмит/Лагерр/Y_lm (Ch. 15, 18), угловой момент и Вигнер–Эккарт (Ch. 16), группы SU(2)/SU(3)/Лоренца для Ядерки и ФЭЧ (Ch. 17), рассеяние (Ch. 21).' },
-      A: { a7: 'Ch. 1 (§1.6, §1.11), Ch. 4 (§4.4–4.6), Ch. 11–12 (§12.6–12.8), Ch. 13 (§13.4 Stirling, §13.5 Zeta), Ch. 20, Ch. 23', a6: 'Ch. 5, Ch. 7, Ch. 8 (Gamma/Stirling/Zeta), Ch. 15, Ch. 19 (Probability)', note: 'Вероятности (Ch. 23 / 6th Ch. 19), Стирлинг и дзета-функция Римана для квантовых газов (Ch. 13), перевал (§12.7), Фурье-корреляторы и ФДТ (§12.8, Ch. 20).' },
-      B: { a7: 'Ch. 4 (§4.1–4.7: General Tensors & Differential Forms), Ch. 7 (§7.8), Ch. 9 (§9.6), Ch. 17 (§17.8), Ch. 22', a6: 'Ch. 2 (§2.6–2.11), Ch. 17 + МТУ / Дубровин для римановой кривизны', note: 'Тензоры в произвольных координатах и формы Картана (Ch. 4), вариационный принцип Гильберта (Ch. 22), линеаризованные волны (Ch. 9).' },
-      G: { a7: 'Ch. 4 (§4.3–4.4), Ch. 7 (§7.4, §7.8), Ch. 13 (§13.4–13.5), Ch. 23', a6: 'Ch. 2, Ch. 8–9, Ch. 18 (Nonlinear ODEs), Ch. 19', note: 'Нелинейные ОДУ равновесия звёзд (Ch. 7 / 6th Ch. 18), вырожденные распределения (Ch. 13, 23) и ковариантная мера фазового объёма (Ch. 4).' },
-      R: { a7: 'Ch. 1 (§1.8, §1.11), Ch. 2, Ch. 7 (§7.3), Ch. 11 (§11.6–11.7), Ch. 14 (§14.1), Ch. 19–20 (Fourier/DFT/Laplace), Ch. 23 (§23.4–23.7)', a6: 'Ch. 3, Ch. 6–7, Ch. 11 (§11.1), Ch. 14–15, Ch. 19', note: 'Лаплас, Фурье и БПФ (Ch. 19–20), полюса и устойчивость по Коши/Найквисту (Ch. 11), Бессель для ЧМ/ФМ и волноводов (Ch. 14), пуассоновский и гауссов шумы (Ch. 23).' },
-      C: { a7: 'Ch. 1 (§1.9), Ch. 2, Ch. 6 (§6.2–6.4), Ch. 7 (§7.2–7.8), Ch. 8 (§8.4), Ch. 9 (§9.5–9.7), Ch. 13 (§13.4), Ch. 15 (§15.5), Ch. 16–17 (§17.1–17.10), Ch. 18, Ch. 20, Ch. 23', a6: 'Ch. 3–4, Ch. 8–10, Ch. 12–15, Ch. 18 (Oscillations & Chaos), Ch. 19', note: 'Точечные и пространственные группы симметрии (Ch. 17), матрицы Хартри–Фока и вариация (Ch. 6, 8), нелинейная кинетика и колебания БЖ (6-е изд. Ch. 18), Фурье-ЯМР и хемометрика (Ch. 20, 23).' },
+      M: { a7: 'Ch. 3 (§3.1–3.4, §3.10), Ch. 4 (§4.1–4.7), Ch. 6 (§6.3–6.4), Ch. 7 (§7.2–7.8), Ch. 18 (§18.8), Ch. 22', a6: 'Ch. 1–3, Ch. 9, Ch. 14 (§14.7 Mathieu), Ch. 17, Ch. 18 (Chaos)', note: 'Calculus of variations (Ch. 22 / 6th Ch. 17), normal modes (Ch. 6), elliptic integrals (§18.8), and differential forms (§4.5–4.7). Unique to 6th ed.: Mathieu equation (§14.7) and chaos (Ch. 18).' },
+      E: { a7: 'Ch. 3 (§3.5–3.10), Ch. 4 (§4.1–4.2), Ch. 9–10, Ch. 11–12 (§11.7–11.8, §12.8), Ch. 14–15, Ch. 17 (§17.8–17.9), Ch. 20', a6: 'Ch. 1–2, Ch. 4 (§4.4), Ch. 6–7, Ch. 9, Ch. 11–12, Ch. 15', note: 'Vector calculus & curvilinear coordinates (Ch. 3), boundary value problems & Green functions (Ch. 9–10), Bessel & Legendre (Ch. 14–15), Kramers–Kronig (§12.8), Lorentz group (§17.8–17.9).' },
+      Q: { a7: 'Ch. 1 (§1.11 δ), Ch. 5–6, Ch. 8 (Sturm–Liouville), Ch. 10, Ch. 11–12, Ch. 14–18 (Bessel/Legendre/Ang.Mom/Groups/Hermite/Laguerre), Ch. 21–22', a6: 'Ch. 3–4, Ch. 6–7, Ch. 10–13, Ch. 16 (Integral Eqs), Ch. 17', note: 'Hilbert spaces & operators (Ch. 5–6, 8), Hermite/Laguerre/Y_lm (Ch. 15, 18), angular momentum & Wigner–Eckart (Ch. 16), SU(2)/SU(3)/Lorentz groups for Nuclear & HEP (Ch. 17), scattering (Ch. 21).' },
+      A: { a7: 'Ch. 1 (§1.6, §1.11), Ch. 4 (§4.4–4.6), Ch. 11–12 (§12.6–12.8), Ch. 13 (§13.4 Stirling, §13.5 Zeta), Ch. 20, Ch. 23', a6: 'Ch. 5, Ch. 7, Ch. 8 (Gamma/Stirling/Zeta), Ch. 15, Ch. 19 (Probability)', note: 'Probability (Ch. 23 / 6th Ch. 19), Stirling & Riemann zeta for quantum gases (Ch. 13), steepest descent (§12.7), Fourier correlators & FDT (§12.8, Ch. 20).' },
+      B: { a7: 'Ch. 4 (§4.1–4.7: General Tensors & Differential Forms), Ch. 7 (§7.8), Ch. 9 (§9.6), Ch. 17 (§17.8), Ch. 22', a6: 'Ch. 2 (§2.6–2.11), Ch. 17 + MTW / Dubrovin for Riemannian curvature', note: 'General-coordinate tensors & Cartan exterior forms (Ch. 4), Einstein–Hilbert variation (Ch. 22), linearized gravitational waves (Ch. 9).' },
+      G: { a7: 'Ch. 4 (§4.3–4.4), Ch. 7 (§7.4, §7.8), Ch. 13 (§13.4–13.5), Ch. 23', a6: 'Ch. 2, Ch. 8–9, Ch. 18 (Nonlinear ODEs), Ch. 19', note: 'Nonlinear stellar equilibrium ODEs (Ch. 7 / 6th Ch. 18), degenerate gas distributions (Ch. 13, 23), and covariant phase-space measures (Ch. 4).' },
+      R: { a7: 'Ch. 1 (§1.8, §1.11), Ch. 2, Ch. 7 (§7.3), Ch. 11 (§11.6–11.7), Ch. 14 (§14.1), Ch. 19–20 (Fourier/DFT/Laplace), Ch. 23 (§23.4–23.7)', a6: 'Ch. 3, Ch. 6–7, Ch. 11 (§11.1), Ch. 14–15, Ch. 19', note: 'Laplace, Fourier & FFT (Ch. 19–20), poles & Cauchy/Nyquist stability (Ch. 11), Bessel functions for FM/PM & waveguides (Ch. 14), Poisson & Gaussian noise (Ch. 23).' },
+      C: { a7: 'Ch. 1 (§1.9), Ch. 2, Ch. 6 (§6.2–6.4), Ch. 7 (§7.2–7.8), Ch. 8 (§8.4), Ch. 9 (§9.5–9.7), Ch. 13 (§13.4), Ch. 15 (§15.5), Ch. 16–17 (§17.1–17.10), Ch. 18, Ch. 20, Ch. 23', a6: 'Ch. 3–4, Ch. 8–10, Ch. 12–15, Ch. 18 (Oscillations & Chaos), Ch. 19', note: 'Point & space symmetry groups (Ch. 17), Hartree–Fock matrices & variation (Ch. 6, 8), nonlinear kinetics & BZ oscillations (6th ed. Ch. 18), FT-NMR & chemometrics (Ch. 20, 23).' },
     };
 
     const MOD_ARFKEN = {
-      M0:['§1.7, §1.9–1.10, §3.1–3.4, §7.2–7.3','Ch. 1 (§1.1–1.5), Ch. 9 (§9.1–9.3)','Векторы, базовые ОДУ, дифференцирование, размерности'],
-      M1:['Ch. 22 (§22.1–22.4), §17.3, §17.7','Ch. 17 (Variations), Ch. 4','Уравнения Эйлера–Лагранжа, связи с множителями Лагранжа, симметрии'],
-      M2:['§7.2, §7.8, §18.8 (Elliptic Integrals)','Ch. 9, Ch. 18 (Nonlinear & Phase Plane)','Квадратуры, нелинейные ОДУ, фазовая плоскость, эллиптические интегралы'],
-      M3:['§3.10 (Curvilinear), §7.4, §18.8','Ch. 2 (§2.1–2.5), Ch. 9','Полярные/сферические координаты, эффективный потенциал и орбиты'],
-      M4:['§6.3–6.4 (Hermitian Diag.), §7.3, §20.2–20.4','Ch. 3 (§3.5), Ch. 14 (§14.7 Mathieu), Ch. 18','Диагонализация T и V, резонансы, ур. Матьё (в 6-м изд. §14.7)'],
-      M5:['§3.3–3.4 (Rotations in R³), §4.1, §6.4','Ch. 1, Ch. 3 (§3.3–3.5)','Ортогональные вращения, углы Эйлера, главные оси тензора инерции'],
-      M6:['§4.4 (Jacobians), §22.1–22.2, §17.7 (Lie)','Ch. 17, Ch. 2','Преобразование Лежандра, якобианы фазового объёма (Лиувилль), скобки'],
-      M7:['§4.5–4.7 (Differential Forms), §22.2, §17.7','Ch. 2 (§2.10), Ch. 17 + Fecko','Симплектическая 2-форма, внешнее дифференцирование, разделение переменных'],
-      M8:['§3.5–3.8, §4.1 (Rank-2 Tensors), §9.6, §22.2','Ch. 1–2, Ch. 9, Ch. 17','Плотность лагранжиана полей, тензоры деформаций/напряжений, волны'],
-      M9:['§3.5–3.10 (div/rot/Stokes/Gauss), §9.4–9.6','Ch. 1–2, Ch. 9','Теоремы Гаусса и Стокса, векторный лапласиан, акустические волны'],
-      M10:['§7.8 (Nonlinear ODEs), §12.6, §20.6 (DFT)','Ch. 18 (Nonlinear & Chaos!), §14.7 (Mathieu)','Бифуркации, КАМ-хаос, показатели Ляпунова (6-е изд. Ch. 18 + Кузнецов)'],
-      E0:['Ch. 3 (§3.5–3.9), §1.11 (Dirac δ)','Ch. 1 (§1.6–1.15)','Градиент, дивергенция, ротор, Гаусс/Стокс, δ-функция точечного заряда'],
-      E1:['§2.2, §4.1, §17.8 (Lorentz Group)','Ch. 3, Ch. 4 (§4.4)','Матрицы Лоренца, инварианты 4-векторов, псевдоевклидова метрика'],
-      E2:['§4.1–4.2 (Dual Tensors), §17.8–17.9, §22.2','Ch. 2 (§2.6–2.9), Ch. 4 (§4.4), Ch. 17','Антисимметричный 4-тензор F^μν, ковариантность Максвелла (§17.9), действие'],
-      E3:['§3.8, §4.1, §17.9','Ch. 1–2, Ch. 4','Дивергенция 4-тензора T^μν, законы сохранения потока импульса и энергии'],
-      E4:['§3.9–3.10, §9.4–9.5, §9.7, Ch. 10, §15.1–15.5','Ch. 2, Ch. 9, Ch. 12','Пуассон/Лаплас, функции Грина (Ch. 10), мультиполи Лежандра (Ch. 15), диффузия'],
-      E5:['§9.4, §9.6, §14.1–14.2 (Bessel), §20.2–20.4','Ch. 9, Ch. 11, Ch. 15','Волновое уравнение, Фурье-оптика дифракции, цилиндрические моды Бесселя'],
-      E6:['§1.11, §10.2 (3D Green), §11.7 (Residues), §15.3','Ch. 7, Ch. 9 (§9.7), Ch. 12','Запаздывающая ф-ция Грина через вычеты (Ch. 10–11), мультипольное излучение'],
-      E7:['§11.7–11.8, §12.7–12.8 (Kramers–Kronig), §20.2','Ch. 7 (§7.2 Dispersion, §7.4), Ch. 15','Соотношения Крамерса–Кронига (§12.8), метод перевала для пакетов (§12.7)'],
-      E8:['§3.2, §3.5, §7.3, §7.8','Ch. 1, Ch. 9, Ch. 18','Векторные произведения дрейфов, адиабатическая инвариантность'],
-      E9:['§9.6, §11.7–11.8 (Landau contour), §14.1, §20.2','Ch. 7 (§7.1), Ch. 11, Ch. 15','Обход полюса Ландау по контуру в ω-плоскости (§11.7–11.8), дисперсия'],
-      Q0:['§1.8 (Complex), §2.2, §5.1','Ch. 3, Ch. 6 (§6.1)','Комплексные амплитуды, суперпозиция векторов, матрицы 2×2'],
-      Q1:['Ch. 5 (§5.1–5.7), Ch. 6 (§6.1–6.5), §1.11','Ch. 3 (§3.5–3.6), Ch. 10 (§10.4)','Гильбертово пространство, эрмитовы/унитарные операторы, спектральная теорема'],
-      Q2:['§7.4, Ch. 8 (§8.1–8.3 Sturm–Liouville), §20.2','Ch. 9–10, Ch. 15','Краевые задачи Штурма–Лиувилля, сшивка решений, импульсное представление'],
-      Q3:['§5.3, §18.1–18.2 (Hermite), §1.11','Ch. 13 (§13.1 Hermite)','Полиномы и функции Эрмита (§18.1–18.2), операторная алгебра лестниц'],
-      Q4:['Ch. 16 (§16.1–16.3), §17.7 (SO(3)/SU(2))','Ch. 4 (§4.2–4.3), Ch. 12 (§12.7)','Операторы момента, Клебш–Гордан (§16.2), сферические тензоры и Вигнер–Эккарт'],
-      Q5:['§3.10, §15.4–15.5 (Y_lm), §18.3 (Laguerre), §18.6','Ch. 12 (§12.5–12.6), Ch. 13 (§13.2, §13.5)','Сферические гармоники Y_lm (§15.5), Лагерр (§18.3), вырожденная гипергеометрия'],
-      Q6:['§2.2, §5.4–5.6, §6.3, Ch. 23 (§23.1–23.2)','Ch. 3, Ch. 19','След матрицы, спектральное разложение ρ̂, вероятности и тензорные произведения'],
-      Q7:['§6.3, §8.4 (Variation), §12.6–12.7, §22.4','Ch. 10 (§10.5), Ch. 7 (§7.4), Ch. 17','Вариационный принцип Рэлея–Ритца (§8.4, §22.4), асимптотики ВКБ и перевал'],
-      Q8:['§1.11, §7.3, §11.7, §20.2–20.4 (Fourier)','Ch. 7, Ch. 15','Временной Фурье-анализ переходов, δ-функция сохранения энергии'],
-      Q9:['§2.1 (Slater det.), §5.1, §17.6 (Symmetric Group)','Ch. 3 (§3.1), Ch. 4','Определители Слэтера, симметрическая группа перестановок S_N (§17.6)'],
-      Q10:['Ch. 17 (§17.1–17.8: Discrete, Lie, SU(3), Lorentz)','Ch. 4 (Group Theory)','Представления дискретных и непрерывных групп, SL(2,C), SU(3)'],
-      Q11:['§10.2 (Green), §14.7 (Spherical Bessel), §15.1, Ch. 21','Ch. 9 (§9.7), Ch. 11 (§11.7), Ch. 16','Липпман–Швингер как интегральное уравнение (Ch. 21), сферические Бессели'],
-      Q12:['§2.2, §4.1, §17.8 (Lorentz & Spinors), §18.6','Ch. 3–4, Ch. 13 (§13.5)','Алгебра матриц γ^μ, спинорные представления Лоренца, релятивистский водород'],
-      Q13:['§10.2, §11.7 (Feynman contour), §20.2, §22.2','Ch. 7, Ch. 9, Ch. 15, Ch. 17','Лагранжев формализм полей (Ch. 22), обход полюсов пропагатора Фейнмана'],
-      Q14:['§11.7–11.8, §13.1–13.3 (Gamma/Beta dim-reg), §20.2','Ch. 7–8 (Gamma/Beta), Ch. 15','Фейнмановские интегралы, Γ- и B-функции в размерной регуляризации (Ch. 13)'],
-      Q15:['§14.7 (Sph. Bessel), §15.5, Ch. 16 (§16.2–16.3), §17.7, §21.3','Ch. 4, Ch. 11 (§11.7), Ch. 12, Ch. 16','Изоспин SU(2), сложение моментов в оболочках (Ch. 16), парциальные волны'],
-      Q16:['Ch. 17 (§17.2, §17.7–17.9: Lie SU(N)), §22.2, §4.5–4.6','Ch. 4 (Lie Groups), Ch. 2, Ch. 17','Алгебры Ли SU(2)×U(1) и SU(3), связность и вариация действия Янга–Миллса'],
-      A0:['§1.9 (Partial derivs), §4.5–4.6 (Exact diffs)','Ch. 1, Ch. 2 (§2.10)','Частные производные, полные дифференциалы и преобразования Лежандра'],
-      A1:['§4.4 (Jacobians), §13.4 (Stirling), §12.7, Ch. 23 (§23.1–23.5)','Ch. 8 (§8.1–8.3), Ch. 19','Формула Стирлинга (§13.4), метод перевала (§12.7), распределения и фазовый объём'],
-      A2:['§13.1, §13.5 (Riemann Zeta), §12.6 (Sommerfeld asymp.)','Ch. 5, Ch. 8 (§8.1, §8.5)','Интегралы Ферми–Дирака и Бозе–Эйнштейна через Γ(s) и ζ(s) (§13.5)'],
-      A3:['§12.8 (Kramers–Kronig), §20.2–20.4, §23.5–23.6','Ch. 7 (§7.2), Ch. 15, Ch. 19','Гауссовы флуктуации (§23.5), корреляторы (Фурье-свёртка §20.4), ФДТ и РГ'],
-      A4:['§7.2, §9.7 (Diffusion/Fokker–Planck), §20.2, §23.5–23.6','Ch. 9, Ch. 15, Ch. 19','Уравнение диффузии/Фоккера–Планка (§9.7), стохастические моменты'],
-      A5:['§3.5–3.8, §9.6–9.7, §12.6 (Asymptotic expansion)','Ch. 1, Ch. 5, Ch. 9','Асимптотическое разложение Чепмена–Энскога (§12.6), баланс континуума'],
-      A6:['§17.10 (Space Groups!), Ch. 19 (Reciprocal Lattice), §6.3, §13.5','Ch. 4, Ch. 14, Ch. 8','Пространственные группы кристаллов (§17.10), обратная решётка, теорема Блоха'],
-      B0:['§1.9, §3.3, §4.3','Ch. 1–2','Локальные преобразования координат и базовая дифференциальная геометрия'],
-      B1:['§4.1, §4.3 (General Coords), §17.8 (Lorentz)','Ch. 2 (§2.6–2.9), Ch. 4','Тензор энергии-импульса T^μν и его ковариантная дивергенция'],
-      B2:['Ch. 4 (§4.3–4.7: Metric, General Tensors, Forms)','Ch. 2 (§2.6–2.11) + МТУ / Дубровин','Метрический тензор, якобианы и внешние дифференциальные формы Картана'],
-      B3:['§4.3, Ch. 22 (§22.1–22.2 Variational Principle)','Ch. 2, Ch. 17','Вариация действия Гильберта по метрике g_μν (Ch. 22), линеаризация'],
-      B4:['§4.3, §7.4, §7.8 (Nonlinear ODEs), §18.8','Ch. 2, Ch. 9, Ch. 18','Уравнения геодезических и эллиптические интегралы в поле Шварцшильда'],
-      B5:['§4.3, §9.6 (Wave Eq.), §10.2 (Retarded Green), §15.5','Ch. 2, Ch. 9, Ch. 12','Волновое уравнение в TT-калибровке, запаздывающая ф-ция Грина, Фридман/CMB'],
-      G1:['§7.4, §7.8, §13.5 (Fermi gas EOS)','Ch. 8–9','Уравнение состояния вырожденного газа + ОДУ гидростатики'],
-      G2:['§4.3, §7.8 (Nonlinear ODEs)','Ch. 2, Ch. 9, Ch. 18','Нелинейное ОДУ Толмена–Оппенгеймера–Волкова в метрике Шварцшильда'],
-      G3:['§4.3–4.6 (Forms & Jacobians), Ch. 23','Ch. 2, Ch. 19','Ковариантная мера фазового объёма на искривлённом многообразии'],
-      G4:['§4.3, §13.4, Ch. 23','Ch. 2, Ch. 8, Ch. 19','Статистическая интерпретация энтропии горизонта и термодинамические тождества'],
-      R0:['§1.8 (Complex phasors), §2.1–2.2, §7.3','Ch. 3, Ch. 6, Ch. 9','Комплексные амплитуды, линейные системы и базовые RLC-ОДУ'],
-      R1:['§2.2, §7.3, §11.6 (Poles), §20.7–20.10 (Laplace)','Ch. 3, Ch. 6–7, Ch. 15 (§15.8–15.12)','Матрицы МКТ/МУП, преобразование Лапласа H(s), полюса и переходные процессы'],
-      R2:['§14.1 (Bessel J_n for FM/PM), Ch. 19 (§19.1–19.2), §20.2','Ch. 11 (§11.1), Ch. 14–15','Ряды Фурье угла отсечки, спектр ЧМ/ФМ через функции Бесселя J_n(β)'],
-      R3:['§2.2, §7.3, §11.3 & §11.7 (Nyquist contour)','Ch. 3, Ch. 6–7','Малосигнальные матрицы, принцип аргумента Коши (критерий Найквиста)'],
-      R4:['§19.1–19.2, §20.2–20.6 (Fourier, Convolution, DFT)','Ch. 14–15','Спектральный анализ, свёртка фильтров, дискретизация и теорема Найквиста'],
-      R5:['§20.2–20.4 (Wiener–Khinchin), §23.4–23.7 (Poisson/Gauss)','Ch. 15, Ch. 19','Спектральная плотность шумов, распределение Пуассона и Гаусса'],
-      R6:['§2.2 (ABCD/S), §9.6, §14.1–14.2 (Waveguide Bessel), §20.2','Ch. 3, Ch. 9, Ch. 11, Ch. 15','Волноводы (Бессель), матрицы рассеяния S и передачи ABCD, СВЧ-резонаторы'],
-      R7:['§2.2 (ABCD), §9.6, §18.1–18.2 (Hermite–Gauss), §20.2–20.4','Ch. 3, Ch. 9, Ch. 13 (§13.1), Ch. 15, Ch. 18 (Solitons)','Моды Эрмита–Гаусса (§18.1–18.2), нелинейные солитоны (6-е изд. Ch. 18), оптика ABCD'],
-      C0:['§1.1, §1.9, §2.1','Ch. 3, Ch. 5','Стехиометрические балансы, пропорции, линейные системы уравнений реакций'],
-      C1:['§15.5 (Y_lm), §17.1–17.4, §18.3','Ch. 4, Ch. 12–13','Атомные орбитали, перекрывание, простейшие матрицы Хюккеля и симметрия связей'],
-      C2:['§6.3–6.4, §8.4 (Variation), §17.1–17.6 (Point Groups), §18.1–18.3','Ch. 3–4, Ch. 10 (§10.5), Ch. 13','Вариационный принцип, матрицы Хартри–Фока, точечные группы симметрии молекул'],
-      C3:['§1.9 (Extrema), §4.5–4.6 (Exact diffs), §13.4, Ch. 23','Ch. 1–2, Ch. 8, Ch. 19','Частные производные потенциалов, статсуммы равновесных констант, экранирование'],
-      C4:['§7.2–7.3, §7.8 (Nonlinear ODEs), §12.7, Ch. 23','Ch. 9, Ch. 18 (Oscillations & Chaos), Ch. 19','Системы ОДУ кинетики, метод Боденштейна, автоколебания (6-е изд. Ch. 18)'],
-      C5:['§9.5 (Poisson–Boltzmann), §9.7 (Diffusion), §20.7 (Laplace)','Ch. 9, Ch. 15','Уравнение Пуассона–Больцмана для двойного слоя, диффузия Фика, импеданс'],
-      C6:['§6.3–6.4, §16.1–16.3, §17.4, §20.2–20.6 (Fourier/NMR FT)','Ch. 3–4, Ch. 15','Нормальные моды (ИК/Раман), Фурье-ЯМР, правила отбора по симметрии'],
-      C7:['§17.1–17.4 (Point groups Oh/Td), §16.1–16.2','Ch. 4, Ch. 12','Расщепление термов d- и f-орбиталей в полях симметрии O_h / T_d'],
-      C8:['§17.3–17.4 (Orbital symmetry), §6.2 (Hückel matrices)','Ch. 3–4','Спектр матриц Хюккеля для сопряжённых систем и симметрия граничных орбиталей'],
-      C9:['§17.10 (Space Groups!), §19.1, Ch. 23','Ch. 4, Ch. 14, Ch. 19','Пространственные группы кристаллов (§17.10), обратная решётка, статистика цепей'],
-      C10:['§7.2, §7.8, Ch. 23','Ch. 9, Ch. 18–19','Нелинейная ферментативная кинетика, статистическая механика фолдинга'],
-      C11:['§2.2, §6.2 (PCA/SVD), §20.5–20.6, §23.5–23.7 (Statistics)','Ch. 3, Ch. 15, Ch. 19','Статистика измерений, PCA, фильтрация сигналов и предел обнаружения (LOD)'],
-      C12:['§7.3 (Bateman chains), §23.4 (Poisson decay statistics)','Ch. 9, Ch. 19','Уравнения Бейтмана для цепочек распада, пуассоновская статистика счёта'],
+      M0:['§1.7, §1.9–1.10, §3.1–3.4, §7.2–7.3','Ch. 1 (§1.1–1.5), Ch. 9 (§9.1–9.3)','Vectors, basic ODEs, differentiation, dimensional analysis'],
+      M1:['Ch. 22 (§22.1–22.4), §17.3, §17.7','Ch. 17 (Variations), Ch. 4','Euler–Lagrange equations, Lagrange multipliers, continuous symmetries'],
+      M2:['§7.2, §7.8, §18.8 (Elliptic Integrals)','Ch. 9, Ch. 18 (Nonlinear & Phase Plane)','Quadratures, nonlinear ODEs, phase plane, elliptic integrals'],
+      M3:['§3.10 (Curvilinear), §7.4, §18.8','Ch. 2 (§2.1–2.5), Ch. 9','Polar/spherical coordinates, effective potential, orbital motion'],
+      M4:['§6.3–6.4 (Hermitian Diag.), §7.3, §20.2–20.4','Ch. 3 (§3.5), Ch. 14 (§14.7 Mathieu), Ch. 18','Simultaneous diagonalization of T & V, resonances, Mathieu eq. (6th §14.7)'],
+      M5:['§3.3–3.4 (Rotations in R³), §4.1, §6.4','Ch. 1, Ch. 3 (§3.3–3.5)','Orthogonal rotations, Euler angles, principal axes of inertia tensor'],
+      M6:['§4.4 (Jacobians), §22.1–22.2, §17.7 (Lie)','Ch. 17, Ch. 2','Legendre transform, phase-space Jacobians (Liouville), Poisson brackets'],
+      M7:['§4.5–4.7 (Differential Forms), §22.2, §17.7','Ch. 2 (§2.10), Ch. 17 + Fecko','Symplectic 2-form, exterior derivative, separation of variables'],
+      M8:['§3.5–3.8, §4.1 (Rank-2 Tensors), §9.6, §22.2','Ch. 1–2, Ch. 9, Ch. 17','Field Lagrangian density, strain/stress tensors, elastic waves'],
+      M9:['§3.5–3.10 (div/curl/Stokes/Gauss), §9.4–9.6','Ch. 1–2, Ch. 9','Gauss & Stokes theorems, vector Laplacian, acoustic waves'],
+      M10:['§7.8 (Nonlinear ODEs), §12.6, §20.6 (DFT)','Ch. 18 (Nonlinear & Chaos!), §14.7 (Mathieu)','Bifurcations, KAM chaos, Lyapunov exponents (6th ed. Ch. 18)'],
+      E0:['Ch. 3 (§3.5–3.9), §1.11 (Dirac δ)','Ch. 1 (§1.6–1.15)','Gradient, divergence, curl, Gauss/Stokes, Dirac δ for point charges'],
+      E1:['§2.2, §4.1, §17.8 (Lorentz Group)','Ch. 3, Ch. 4 (§4.4)','Lorentz matrices, 4-vector invariants, Minkowski metric'],
+      E2:['§4.1–4.2 (Dual Tensors), §17.8–17.9, §22.2','Ch. 2 (§2.6–2.9), Ch. 4 (§4.4), Ch. 17','Antisymmetric field tensor F^μν, covariant Maxwell eqs (§17.9), action'],
+      E3:['§3.8, §4.1, §17.9','Ch. 1–2, Ch. 4','4-divergence of stress-energy tensor T^μν, momentum/energy conservation'],
+      E4:['§3.9–3.10, §9.4–9.5, §9.7, Ch. 10, §15.1–15.5','Ch. 2, Ch. 9, Ch. 12','Poisson/Laplace, Green functions (Ch. 10), Legendre multipoles (Ch. 15), diffusion'],
+      E5:['§9.4, §9.6, §14.1–14.2 (Bessel), §20.2–20.4','Ch. 9, Ch. 11, Ch. 15','Wave equation, Fourier diffraction optics, cylindrical Bessel waveguide modes'],
+      E6:['§1.11, §10.2 (3D Green), §11.7 (Residues), §15.3','Ch. 7, Ch. 9 (§9.7), Ch. 12','Retarded Green function via residues (Ch. 10–11), multipole radiation'],
+      E7:['§11.7–11.8, §12.7–12.8 (Kramers–Kronig), §20.2','Ch. 7 (§7.2 Dispersion, §7.4), Ch. 15','Kramers–Kronig relations (§12.8), steepest descent for wave packets (§12.7)'],
+      E8:['§3.2, §3.5, §7.3, §7.8','Ch. 1, Ch. 9, Ch. 18','Cross-product guiding-center drifts, adiabatic invariance'],
+      E9:['§9.6, §11.7–11.8 (Landau contour), §14.1, §20.2','Ch. 7 (§7.1), Ch. 11, Ch. 15','Landau pole contour integration in ω-plane (§11.7–11.8), plasma dispersion'],
+      Q0:['§1.8 (Complex), §2.2, §5.1','Ch. 3, Ch. 6 (§6.1)','Complex amplitudes, vector superposition, 2×2 matrices'],
+      Q1:['Ch. 5 (§5.1–5.7), Ch. 6 (§6.1–6.5), §1.11','Ch. 3 (§3.5–3.6), Ch. 10 (§10.4)','Hilbert spaces, Hermitian/unitary operators, spectral theorem'],
+      Q2:['§7.4, Ch. 8 (§8.1–8.3 Sturm–Liouville), §20.2','Ch. 9–10, Ch. 15','Sturm–Liouville boundary problems, wavefunction matching, momentum space'],
+      Q3:['§5.3, §18.1–18.2 (Hermite), §1.11','Ch. 13 (§13.1 Hermite)','Hermite polynomials & functions (§18.1–18.2), ladder operator algebra'],
+      Q4:['Ch. 16 (§16.1–16.3), §17.7 (SO(3)/SU(2))','Ch. 4 (§4.2–4.3), Ch. 12 (§12.7)','Angular momentum operators, Clebsch–Gordan (§16.2), spherical tensors & Wigner–Eckart'],
+      Q5:['§3.10, §15.4–15.5 (Y_lm), §18.3 (Laguerre), §18.6','Ch. 12 (§12.5–12.6), Ch. 13 (§13.2, §13.5)','Spherical harmonics Y_lm (§15.5), Laguerre (§18.3), confluent hypergeometric'],
+      Q6:['§2.2, §5.4–5.6, §6.3, Ch. 23 (§23.1–23.2)','Ch. 3, Ch. 19','Matrix trace, spectral decomposition of ρ̂, probabilities & tensor products'],
+      Q7:['§6.3, §8.4 (Variation), §12.6–12.7, §22.4','Ch. 10 (§10.5), Ch. 7 (§7.4), Ch. 17','Rayleigh–Ritz variational principle (§8.4, §22.4), WKB & steepest descent'],
+      Q8:['§1.11, §7.3, §11.7, §20.2–20.4 (Fourier)','Ch. 7, Ch. 15','Time-frequency Fourier analysis of transitions, energy-conserving δ-function'],
+      Q9:['§2.1 (Slater det.), §5.1, §17.6 (Symmetric Group)','Ch. 3 (§3.1), Ch. 4','Slater determinants, symmetric permutation group S_N (§17.6)'],
+      Q10:['Ch. 17 (§17.1–17.8: Discrete, Lie, SU(3), Lorentz)','Ch. 4 (Group Theory)','Discrete & continuous group representations, SL(2,C), SU(3)'],
+      Q11:['§10.2 (Green), §14.7 (Spherical Bessel), §15.1, Ch. 21','Ch. 9 (§9.7), Ch. 11 (§11.7), Ch. 16','Lippmann–Schwinger integral equation (Ch. 21), spherical Bessel functions'],
+      Q12:['§2.2, §4.1, §17.8 (Lorentz & Spinors), §18.6','Ch. 3–4, Ch. 13 (§13.5)','Clifford γ^μ matrix algebra, Lorentz spinor reps, relativistic hydrogen'],
+      Q13:['§10.2, §11.7 (Feynman contour), §20.2, §22.2','Ch. 7, Ch. 9, Ch. 15, Ch. 17','Lagrangian field formalism (Ch. 22), Feynman propagator pole prescription'],
+      Q14:['§11.7–11.8, §13.1–13.3 (Gamma/Beta dim-reg), §20.2','Ch. 7–8 (Gamma/Beta), Ch. 15','Feynman integrals, Γ & B functions in dimensional regularization (Ch. 13)'],
+      Q15:['§14.7 (Sph. Bessel), §15.5, Ch. 16 (§16.2–16.3), §17.7, §21.3','Ch. 4, Ch. 11 (§11.7), Ch. 12, Ch. 16','Isospin SU(2), nuclear shell angular momentum coupling (Ch. 16), partial waves'],
+      Q16:['Ch. 17 (§17.2, §17.7–17.9: Lie SU(N)), §22.2, §4.5–4.6','Ch. 4 (Lie Groups), Ch. 2, Ch. 17','SU(2)×U(1) & SU(3) Lie algebras, gauge connections & Yang–Mills action'],
+      A0:['§1.9 (Partial derivs), §4.5–4.6 (Exact diffs)','Ch. 1, Ch. 2 (§2.10)','Partial derivatives, exact differentials, Legendre transforms'],
+      A1:['§4.4 (Jacobians), §13.4 (Stirling), §12.7, Ch. 23 (§23.1–23.5)','Ch. 8 (§8.1–8.3), Ch. 19','Stirling formula (§13.4), saddle-point method (§12.7), distributions & phase volume'],
+      A2:['§13.1, §13.5 (Riemann Zeta), §12.6 (Sommerfeld asymp.)','Ch. 5, Ch. 8 (§8.1, §8.5)','Fermi–Dirac & Bose–Einstein integrals via Γ(s) and ζ(s) (§13.5)'],
+      A3:['§12.8 (Kramers–Kronig), §20.2–20.4, §23.5–23.6','Ch. 7 (§7.2), Ch. 15, Ch. 19','Gaussian fluctuations (§23.5), correlators (Fourier convolution §20.4), FDT & RG'],
+      A4:['§7.2, §9.7 (Diffusion/Fokker–Planck), §20.2, §23.5–23.6','Ch. 9, Ch. 15, Ch. 19','Diffusion & Fokker–Planck PDEs (§9.7), stochastic moments'],
+      A5:['§3.5–3.8, §9.6–9.7, §12.6 (Asymptotic expansion)','Ch. 1, Ch. 5, Ch. 9','Chapman–Enskog asymptotic expansion (§12.6), continuum balance laws'],
+      A6:['§17.10 (Space Groups!), Ch. 19 (Reciprocal Lattice), §6.3, §13.5','Ch. 4, Ch. 14, Ch. 8','Crystal space groups (§17.10), reciprocal lattice, Bloch theorem'],
+      B0:['§1.9, §3.3, §4.3','Ch. 1–2','Local coordinate transforms & introductory differential geometry'],
+      B1:['§4.1, §4.3 (General Coords), §17.8 (Lorentz)','Ch. 2 (§2.6–2.9), Ch. 4','Stress-energy tensor T^μν and its covariant divergence'],
+      B2:['Ch. 4 (§4.3–4.7: Metric, General Tensors, Forms)','Ch. 2 (§2.6–2.11) + MTW / Dubrovin','Metric tensor, Jacobians, and Cartan exterior differential forms'],
+      B3:['§4.3, Ch. 22 (§22.1–22.2 Variational Principle)','Ch. 2, Ch. 17','Variation of Einstein–Hilbert action w.r.t. g_μν (Ch. 22), linearization'],
+      B4:['§4.3, §7.4, §7.8 (Nonlinear ODEs), §18.8','Ch. 2, Ch. 9, Ch. 18','Geodesic equations & elliptic integrals in Schwarzschild spacetime'],
+      B5:['§4.3, §9.6 (Wave Eq.), §10.2 (Retarded Green), §15.5','Ch. 2, Ch. 9, Ch. 12','TT-gauge wave equation, retarded Green function, Friedmann & CMB harmonics'],
+      G1:['§7.4, §7.8, §13.5 (Fermi gas EOS)','Ch. 8–9','Relativistic degenerate Fermi gas EOS + hydrostatic equilibrium ODE'],
+      G2:['§4.3, §7.8 (Nonlinear ODEs)','Ch. 2, Ch. 9, Ch. 18','Nonlinear Tolman–Oppenheimer–Volkoff ODE in Schwarzschild metric'],
+      G3:['§4.3–4.6 (Forms & Jacobians), Ch. 23','Ch. 2, Ch. 19','Covariant phase-space volume measure on curved manifolds'],
+      G4:['§4.3, §13.4, Ch. 23','Ch. 2, Ch. 8, Ch. 19','Statistical interpretation of horizon entropy & thermodynamic identities'],
+      R0:['§1.8 (Complex phasors), §2.1–2.2, §7.3','Ch. 3, Ch. 6, Ch. 9','Complex phasors, linear systems, basic RLC ODEs'],
+      R1:['§2.2, §7.3, §11.6 (Poles), §20.7–20.10 (Laplace)','Ch. 3, Ch. 6–7, Ch. 15 (§15.8–15.12)','Mesh/nodal matrices, Laplace transfer functions H(s), poles & transients'],
+      R2:['§14.1 (Bessel J_n for FM/PM), Ch. 19 (§19.1–19.2), §20.2','Ch. 11 (§11.1), Ch. 14–15','Conduction-angle Fourier series, FM/PM spectra via Bessel J_n(β)'],
+      R3:['§2.2, §7.3, §11.3 & §11.7 (Nyquist contour)','Ch. 3, Ch. 6–7','Small-signal matrices, Cauchy argument principle (Nyquist stability)'],
+      R4:['§19.1–19.2, §20.2–20.6 (Fourier, Convolution, DFT)','Ch. 14–15','Spectral analysis, filter convolution, sampling & Nyquist theorem'],
+      R5:['§20.2–20.4 (Wiener–Khinchin), §23.4–23.7 (Poisson/Gauss)','Ch. 15, Ch. 19','Noise spectral density, Poisson & Gaussian statistics'],
+      R6:['§2.2 (ABCD/S), §9.6, §14.1–14.2 (Waveguide Bessel), §20.2','Ch. 3, Ch. 9, Ch. 11, Ch. 15','Waveguides (Bessel), S- and ABCD-matrices, microwave resonators'],
+      R7:['§2.2 (ABCD), §9.6, §18.1–18.2 (Hermite–Gauss), §20.2–20.4','Ch. 3, Ch. 9, Ch. 13 (§13.1), Ch. 15, Ch. 18 (Solitons)','Hermite–Gauss modes (§18.1–18.2), optical solitons (6th Ch. 18), ABCD optics'],
+      C0:['§1.1, §1.9, §2.1','Ch. 3, Ch. 5','Stoichiometric balances, proportions, linear reaction systems'],
+      C1:['§15.5 (Y_lm), §17.1–17.4, §18.3','Ch. 4, Ch. 12–13','Atomic orbitals, overlap, Hückel matrices & bond symmetry'],
+      C2:['§6.3–6.4, §8.4 (Variation), §17.1–17.6 (Point Groups), §18.1–18.3','Ch. 3–4, Ch. 10 (§10.5), Ch. 13','Variational principle, Hartree–Fock matrices, molecular point groups'],
+      C3:['§1.9 (Extrema), §4.5–4.6 (Exact diffs), §13.4, Ch. 23','Ch. 1–2, Ch. 8, Ch. 19','Partial derivatives of potentials, equilibrium partition functions, screening'],
+      C4:['§7.2–7.3, §7.8 (Nonlinear ODEs), §12.7, Ch. 23','Ch. 9, Ch. 18 (Oscillations & Chaos), Ch. 19','Kinetic ODE systems, steady-state approximation, BZ oscillations (6th Ch. 18)'],
+      C5:['§9.5 (Poisson–Boltzmann), §9.7 (Diffusion), §20.7 (Laplace)','Ch. 9, Ch. 15','Poisson–Boltzmann double layer, Fick diffusion, electrochemical impedance'],
+      C6:['§6.3–6.4, §16.1–16.3, §17.4, §20.2–20.6 (Fourier/NMR FT)','Ch. 3–4, Ch. 15','Normal modes (IR/Raman), FT-NMR, symmetry selection rules'],
+      C7:['§17.1–17.4 (Point groups Oh/Td), §16.1–16.2','Ch. 4, Ch. 12','Splitting of d- and f-orbital terms in O_h / T_d ligand fields'],
+      C8:['§17.3–17.4 (Orbital symmetry), §6.2 (Hückel matrices)','Ch. 3–4','Hückel matrix spectra for conjugated systems & frontier orbital symmetry'],
+      C9:['§17.10 (Space Groups!), §19.1, Ch. 23','Ch. 4, Ch. 14, Ch. 19','Crystal space groups (§17.10), reciprocal lattice, polymer chain statistics'],
+      C10:['§7.2, §7.8, Ch. 23','Ch. 9, Ch. 18–19','Nonlinear enzyme kinetics, statistical mechanics of folding'],
+      C11:['§2.2, §6.2 (PCA/SVD), §20.5–20.6, §23.5–23.7 (Statistics)','Ch. 3, Ch. 15, Ch. 19','Measurement statistics, PCA, signal filtering & limit of detection (LOD)'],
+      C12:['§7.3 (Bateman chains), §23.4 (Poisson decay statistics)','Ch. 9, Ch. 19','Bateman equations for decay chains, Poisson counting statistics'],
     };
 
     const CHEM_APPLIED = [
-      { id: 'pharma', name: 'Медхимия и фарма' },
-      { id: 'energy', name: 'Электрохим. энергетика' },
-      { id: 'catalysis_eng', name: 'Катализ и химтех' },
-      { id: 'geo_astro_chem', name: 'Гео- и космохимия' },
-      { id: 'rad_med', name: 'Радиофарма и ЯТЦ' },
+      { id: 'pharma', name: 'MedChem & Pharma' },
+      { id: 'energy', name: 'Electrochem. Energy' },
+      { id: 'catalysis_eng', name: 'Catalysis & ChemEng' },
+      { id: 'geo_astro_chem', name: 'Geo- & Astrochemistry' },
+      { id: 'rad_med', name: 'Radiopharma & NFC' },
     ];
 
     const CORE_TRACKS = [
-      { id: 'hep_nuc', name: 'Ядерка и ФЭЧ', desc: 'Основная физика: симметрии, рассеяние, релятивистская КМ, КТП, КЭД, структура атомного ядра (Q15) и Стандартная модель (Q16).', targets: ['Q10','Q11','Q12','Q13','Q14','Q15','Q16'] },
-      { id: 'astro_rel', name: 'Астрофизика и ЧД', desc: 'Основная физика на стыке ОТО, квантовой статфизики и гидродинамики: ЧД, гравиволны, Чандрасекар, TOV, термодинамика горизонтов.', targets: ['B4','B5','G1','G2','G3','G4'] },
-      { id: 'theo_core', name: 'Стержень теорфизики', desc: 'Минимальный фундаментальный каркас ЛЛ: Лагранж/Гамильтон, СТО и поле, гильбертово пространство и спин, ансамбли Гиббса, уравнения Эйнштейна.', targets: ['M1','M6','E1','E2','Q1','Q4','A1','B2','B3'] },
+      { id: 'hep_nuc', name: 'Nuclear & HEP', desc: 'Core physics: symmetries, scattering, relativistic QM, QFT, QED, nuclear structure (Q15), and the Standard Model (Q16).', targets: ['Q10','Q11','Q12','Q13','Q14','Q15','Q16'] },
+      { id: 'astro_rel', name: 'Astrophysics & Black Holes', desc: 'Core physics bridging GR, quantum stat-mech, and hydrodynamics: black holes, gravitational waves, Chandrasekhar, TOV, horizon thermodynamics.', targets: ['B4','B5','G1','G2','G3','G4'] },
+      { id: 'theo_core', name: 'Theoretical Physics Spine', desc: 'Minimal Landau–Lifshitz backbone: Lagrangian/Hamiltonian mechanics, SR & fields, Hilbert space & spin, Gibbs ensembles, Einstein field equations.', targets: ['M1','M6','E1','E2','Q1','Q4','A1','B2','B3'] },
     ];
 
     const ADJACENT_AREAS = [
-      { id: 'qchem', name: 'Квантовая химия', desc: 'Орбитали, симметрия молекул, ТВ и вариационный метод, определители Слэтера, Хартри–Фок, электростатика и хим. термодинамика.', targets: ['Q5','Q7','Q9','Q10','E4','A1'] },
-      { id: 'condmat', name: 'Конденсированное состояние', desc: 'Зонная теория, Блох, фононы, магнетизм, топологические фазы (A6), ферми-жидкость, БКШ, ренормгруппа и отклик Кубо.', targets: ['M4','M8','Q3','Q7','Q9','A2','A3','A6','E7'] },
-      { id: 'photonics', name: 'Фотоника и квант. оптика', desc: 'ЭМ-волны, дифракция, кристаллооптика, когерентные/сжатые состояния, матрица плотности, нелинейная оптика и лазеры (R7).', targets: ['E5','E7','Q3','Q6','Q8','R7'] },
-      { id: 'biophys', name: 'Биофизика и мягкая материя', desc: 'Статфизика макромолекул, флуктуации и ФДТ, Ланжевен/Фоккер–Планк, вязкая гидродинамика малых Re, упругость полимеров, электростатика растворов.', targets: ['A1','A3','A4','M8','M9','E4','Q8'] },
-      { id: 'plasma', name: 'Физика плазмы и УТС', desc: 'Дрейфы ведущего центра, магнитные ловушки, МГД-волны, кинетика Власова, хаос и турбулентность (M10), термоядерный синтез.', targets: ['E8','E9','M9','M10','A4','Q15'] },
-      { id: 'instr', name: 'Приборная физика и СВЧ', desc: 'Цепи, малошумящие усилители, детекторы, фундаментальные шумы (Найквист/ФДТ), СВЧ-волноводы (R6) и оптические тракты.', targets: ['R1','R3','R4','R5','R6','E4','E5','A3'] },
+      { id: 'qchem', name: 'Quantum Chemistry', desc: 'Orbitals, molecular symmetry, perturbation & variational methods, Slater determinants, Hartree–Fock, electrostatics, and chemical thermodynamics.', targets: ['Q5','Q7','Q9','Q10','E4','A1'] },
+      { id: 'condmat', name: 'Condensed Matter', desc: 'Band theory, Bloch states, phonons, magnetism, topological phases (A6), Fermi liquid, BCS, renormalization group, and Kubo linear response.', targets: ['M4','M8','Q3','Q7','Q9','A2','A3','A6','E7'] },
+      { id: 'photonics', name: 'Photonics & Quantum Optics', desc: 'EM waves, diffraction, crystal optics, coherent/squeezed states, density matrix, nonlinear optics, and lasers (R7).', targets: ['E5','E7','Q3','Q6','Q8','R7'] },
+      { id: 'biophys', name: 'Biophysics & Soft Matter', desc: 'Macromolecular stat-mech, fluctuations & FDT, Langevin/Fokker–Planck, low-Re viscous hydrodynamics, polymer elasticity, and solution electrostatics.', targets: ['A1','A3','A4','M8','M9','E4','Q8'] },
+      { id: 'plasma', name: 'Plasma Physics & Fusion', desc: 'Guiding-center drifts, magnetic traps, MHD waves, Vlasov kinetics, chaos & turbulence (M10), and thermonuclear fusion.', targets: ['E8','E9','M9','M10','A4','Q15'] },
+      { id: 'instr', name: 'Instrumentation & RF/MW', desc: 'Circuits, low-noise amplifiers, detectors, fundamental noise (Nyquist/FDT), microwave waveguides (R6), and optical trains.', targets: ['R1','R3','R4','R5','R6','E4','E5','A3'] },
     ];
 
     // Helper: compact topic constructor [id, title, tiers, bridges, adj, tracks]
@@ -402,450 +402,450 @@
 
     const MODULES = [
       // M: Mechanics & Continuum
-      { id:'M0', dom:'M', title:'Механическая грамотность (вход)', hard:[], soft:[], math:['T01','T03','T12'], topics:[
-        T('M0.1','Ньютоновская динамика, инерциальные СО, законы сохранения, размерности, ОДУ',['L1','L2'],['E0','E1','E8','A0'],['instr'],['theo_core']),
+      { id:'M0', dom:'M', title:'Mechanical Literacy (Entry)', hard:[], soft:[], math:['T01','T03','T12'], topics:[
+        T('M0.1','Newtonian dynamics, inertial frames, conservation laws, dimensions, ODEs',['L1','L2'],['E0','E1','E8','A0'],['instr'],['theo_core']),
       ]},
-      { id:'M1', dom:'M', title:'Вариационные принципы, связи и симметрии', hard:['M0'], soft:[], math:['T06','T01'], topics:[
-        T('М1.1','Голономные и неголономные связи, принцип Даламбера–Лагранжа, множители Лагранжа',['L1'],[],[],['theo_core']),
-        T('М1.2','Принцип наименьшего действия Гамильтона δS = 0, уравнения Эйлера–Лагранжа',['L1','L2'],['E2','Q13','B3'],[],['theo_core','hep_nuc']),
-        T('М1.3','Теорема Нётер: непрерывные симметрии и интегралы движения',['L1','L2'],['E3','Q10','Q13','Q16'],[],['theo_core','hep_nuc']),
+      { id:'M1', dom:'M', title:'Variational Principles, Constraints & Symmetries', hard:['M0'], soft:[], math:['T06','T01'], topics:[
+        T('M1.1','Holonomic & non-holonomic constraints, d’Alembert–Lagrange principle, multipliers',['L1'],[],[],['theo_core']),
+        T('M1.2','Hamilton’s principle of least action δS = 0, Euler–Lagrange equations',['L1','L2'],['E2','Q13','B3'],[],['theo_core','hep_nuc']),
+        T('M1.3','Noether’s theorem: continuous symmetries and conservation laws',['L1','L2'],['E3','Q10','Q13','Q16'],[],['theo_core','hep_nuc']),
       ]},
-      { id:'M2', dom:'M', title:'Одномерные системы и фазовый анализ', hard:['M0'], soft:['M1'], math:['T03','T01'], topics:[
-        T('М2.1','Качественный анализ в U(x), фазовая плоскость (x, ẋ), точки поворота, сепаратрисы',['L1','L2'],['A1','Q7'],['plasma']),
-        T('М2.2','Период колебаний через квадратуры, ангармонические поправки',['L1'],[],['condmat']),
+      { id:'M2', dom:'M', title:'1D Systems & Phase-Space Analysis', hard:['M0'], soft:['M1'], math:['T03','T01'], topics:[
+        T('M2.1','Qualitative analysis in U(x), phase plane (x, ẋ), turning points, separatrices',['L1','L2'],['A1','Q7'],['plasma']),
+        T('M2.2','Oscillation period via quadratures, anharmonic corrections',['L1'],[],['condmat']),
       ]},
-      { id:'M3', dom:'M', title:'Задача двух тел, центральные поля и рассеяние', hard:['M0'], soft:['M2'], math:['T01','T03'], topics:[
-        T('М3.1','Эффективный потенциал U_eff(r) = U(r) + M²/(2mr²)',['L1','L2'],['Q5','B4']),
-        T('М3.2','Кеплерово движение, скрытая симметрия SO(4) и вектор Рунге–Ленца',['L1','L2'],['Q5'],['qchem']),
-        T('М3.3','Падение частицы на центр в потенциале U(r) ∝ −1/r²',['L1']),
-        T('М3.4','Классическое рассеяние: прицельный параметр, сечение, формула Резерфорда',['L1','L2'],['Q11','Q15'],['plasma'],['hep_nuc']),
+      { id:'M3', dom:'M', title:'Two-Body Problem, Central Fields & Scattering', hard:['M0'], soft:['M2'], math:['T01','T03'], topics:[
+        T('M3.1','Effective potential U_eff(r) = U(r) + M²/(2mr²)',['L1','L2'],['Q5','B4']),
+        T('M3.2','Kepler problem, hidden SO(4) symmetry and Runge–Lenz vector',['L1','L2'],['Q5'],['qchem']),
+        T('M3.3','Fall to the center in U(r) ∝ −1/r² potentials',['L1']),
+        T('M3.4','Classical scattering: impact parameter, cross-section, Rutherford formula',['L1','L2'],['Q11','Q15'],['plasma'],['hep_nuc']),
       ]},
-      { id:'M4', dom:'M', title:'Теория колебаний и резонансы', hard:['M0'], soft:['M1'], math:['T02','T03','T11'], topics:[
-        T('М4.1','Малые колебания: диагонализация T и V, нормальные координаты и моды',['L1','L2','L3'],['Q3','R1'],['condmat','photonics']),
-        T('М4.2','Затухающие и вынужденные колебания, функция Рэлея, дисперсионные кривые',['L1','L2','L3'],['E5','E7','R1'],['condmat','photonics','instr']),
-        T('М4.3','Параметрический резонанс: уравнение Матьё, зоны неустойчивости',['L3'],[],['photonics','plasma','instr']),
+      { id:'M4', dom:'M', title:'Theory of Oscillations & Resonances', hard:['M0'], soft:['M1'], math:['T02','T03','T11'], topics:[
+        T('M4.1','Small oscillations: simultaneous diagonalization of T & V, normal modes',['L1','L2','L3'],['Q3','R1'],['condmat','photonics']),
+        T('M4.2','Damped & driven oscillations, Rayleigh dissipation function, dispersion curves',['L1','L2','L3'],['E5','E7','R1'],['condmat','photonics','instr']),
+        T('M4.3','Parametric resonance: Mathieu equation and instability tongues',['L3'],[],['photonics','plasma','instr']),
       ]},
-      { id:'M5', dom:'M', title:'Неинерциальные СО и динамика твёрдого тела', hard:['M0'], soft:['M1'], math:['T02'], topics:[
-        T('М5.1','Лагранжиан во вращающейся СО, Кориолис, центробежная сила, маятник Фуко',['L1','L2'],['E8']),
-        T('М5.2','Тензор инерции I_ik, главные оси, эллипсоид инерции, углы Эйлера',['L1'],[],['qchem']),
-        T('М5.3','Динамические уравнения Эйлера в подвижных осях',['L1']),
-        T('М5.4','Свободное вращение (Пуансо) и регулярная прецессия волчка Лагранжа',['L1']),
+      { id:'M5', dom:'M', title:'Non-Inertial Frames & Rigid-Body Dynamics', hard:['M0'], soft:['M1'], math:['T02'], topics:[
+        T('M5.1','Lagrangian in rotating frames, Coriolis & centrifugal forces, Foucault pendulum',['L1','L2'],['E8']),
+        T('M5.2','Inertia tensor I_ik, principal axes, inertia ellipsoid, Euler angles',['L1'],[],['qchem']),
+        T('M5.3','Euler’s dynamical equations in body-fixed frames',['L1']),
+        T('M5.4','Free rotation (Poinsot) and regular precession of the Lagrange top',['L1']),
       ]},
-      { id:'M6', dom:'M', title:'Канонический формализм Гамильтона', hard:['M1'], soft:['M2'], math:['T06','T02'], topics:[
-        T('М6.1','Преобразование Лежандра, канонические уравнения Гамильтона, функция Рауса',['L1','L2'],['Q1','A1'],[],['theo_core']),
-        T('М6.2','Скобки Пуассона, алгебра Ли, теорема Пуассона об интегралах движения',['L1','L2'],['Q1','Q13'],[],['theo_core']),
-        T('М6.3','Канонические преобразования, производящие функции, симплектический критерий',['L1','L2'],['Q1']),
-        T('М6.4','Интегральные инварианты Пуанкаре–Картана и теорема Лиувилля',['L1','L2'],['A1','A4','G3'],['plasma'],['theo_core']),
+      { id:'M6', dom:'M', title:'Canonical Hamiltonian Formalism', hard:['M1'], soft:['M2'], math:['T06','T02'], topics:[
+        T('M6.1','Legendre transform, Hamilton’s canonical equations, Routhian',['L1','L2'],['Q1','A1'],[],['theo_core']),
+        T('M6.2','Poisson brackets, Lie algebra, Poisson’s theorem on integrals of motion',['L1','L2'],['Q1','Q13'],[],['theo_core']),
+        T('M6.3','Canonical transformations, generating functions, symplectic criterion',['L1','L2'],['Q1']),
+        T('M6.4','Poincaré–Cartan integral invariants and Liouville’s theorem',['L1','L2'],['A1','A4','G3'],['plasma'],['theo_core']),
       ]},
-      { id:'M7', dom:'M', title:'Геометрическая механика и интегрируемость', hard:['M6'], soft:['M3'], math:['T07','T09'], topics:[
-        T('М7.1','Конфигурационное многообразие M, фазовое T*M, симплектическая 2-форма ω',['L2'],['B2']),
-        T('М7.2','Геодезический поток: принцип Мопертюи–Якоби и конформная метрика',['L2'],['B2','E5'],['photonics']),
-        T('М7.3','Уравнение Гамильтона–Якоби: метод полного разделения переменных',['L2'],['Q7']),
-        T('М7.4','Теорема Лиувилля–Арнольда, инвариантные торы, переменные действие–угол',['L2','L3'],['E8','Q7'],['plasma']),
+      { id:'M7', dom:'M', title:'Geometric Mechanics & Integrability', hard:['M6'], soft:['M3'], math:['T07','T09'], topics:[
+        T('M7.1','Configuration manifold M, phase space T*M, symplectic 2-form ω',['L2'],['B2']),
+        T('M7.2','Geodesic flow: Maupertuis–Jacobi principle and conformal metric',['L2'],['B2','E5'],['photonics']),
+        T('M7.3','Hamilton–Jacobi equation: complete separation of variables',['L2'],['Q7']),
+        T('M7.4','Liouville–Arnold theorem, invariant tori, action–angle variables',['L2','L3'],['E8','Q7'],['plasma']),
       ]},
-      { id:'M8', dom:'M', title:'Лагранжев континуум и теория упругости', hard:['M0'], soft:['M1','M4'], math:['T04','T05','T06'], gates:['М8.1: полезны M1+T06; М8.2–М8.5: баланс континуума'], topics:[
-        T('М8.1','Переход к континууму: плотность лагранжиана ℒ(φ, ∂_μφ) и уравнения поля',['L2'],['Q13','B3'],[],['hep_nuc']),
-        T('М8.2','Тензор деформаций u_ik, тензор напряжений σ_ik, условия равновесия',['L1','L3'],[],['condmat','biophys']),
-        T('М8.3','Свободная энергия упругого тела, обобщённый закон Гука (K, μ, E, ν)',['L1','L3'],['A1'],['condmat','biophys']),
-        T('М8.4','Кручение и изгиб стержней, деформация тонких пластин',['L3'],[],['condmat','biophys']),
-        T('М8.5','Упругие волны в изотропной среде: продольные (P), поперечные (S), Рэлея',['L1','L3'],[],['condmat']),
+      { id:'M8', dom:'M', title:'Lagrangian Continuum & Theory of Elasticity', hard:['M0'], soft:['M1','M4'], math:['T04','T05','T06'], gates:['M8.1: M1+T06 helpful; M8.2–M8.5: continuum balance laws'], topics:[
+        T('M8.1','Continuum limit: Lagrangian density ℒ(φ, ∂_μφ) and field equations',['L2'],['Q13','B3'],[],['hep_nuc']),
+        T('M8.2','Strain tensor u_ik, stress tensor σ_ik, equilibrium conditions',['L1','L3'],[],['condmat','biophys']),
+        T('M8.3','Free energy of elastic bodies, generalized Hooke’s law (K, μ, E, ν)',['L1','L3'],['A1'],['condmat','biophys']),
+        T('M8.4','Torsion and bending of rods, deformation of thin plates',['L3'],[],['condmat','biophys']),
+        T('M8.5','Elastic waves in isotropic media: longitudinal (P), transverse (S), Rayleigh',['L1','L3'],[],['condmat']),
       ]},
-      { id:'M9', dom:'M', title:'Феноменологическая гидродинамика', hard:['M0'], soft:['M8','A0'], math:['T04','T05'], topics:[
-        T('М9.1','Идеальная жидкость: непрерывность, Эйлер, Бернулли, теорема Кельвина',['L1','L2','L3'],['E9','A5','G1','G2'],['plasma'],['astro_rel']),
-        T('М9.2','Потенциальные течения несжимаемой жидкости, парадокс Д’Аламбера',['L1']),
-        T('М9.3','Вязкая жидкость: тензор напряжений, Навье–Стокс, диссипация энергии',['L1','L2','L3'],['A4','A5'],['biophys']),
-        T('М9.4','Гидродинамическое подобие: число Рейнольдса Re, погранслой Прандтля',['L1','L3'],[],['biophys']),
-        T('М9.5','Акустические волны малой амплитуды в сжимаемой жидкости',['L1','L2','L3'],['E9'],['plasma']),
+      { id:'M9', dom:'M', title:'Phenomenological Fluid Dynamics', hard:['M0'], soft:['M8','A0'], math:['T04','T05'], topics:[
+        T('M9.1','Ideal fluid: continuity, Euler equation, Bernoulli, Kelvin circulation theorem',['L1','L2','L3'],['E9','A5','G1','G2'],['plasma'],['astro_rel']),
+        T('M9.2','Potential flows of incompressible fluids, d’Alembert’s paradox',['L1']),
+        T('M9.3','Viscous fluid: stress tensor, Navier–Stokes equation, energy dissipation',['L1','L2','L3'],['A4','A5'],['biophys']),
+        T('M9.4','Hydrodynamic similarity: Reynolds number Re, Prandtl boundary layer',['L1','L3'],[],['biophys']),
+        T('M9.5','Small-amplitude acoustic waves in compressible fluids',['L1','L2','L3'],['E9'],['plasma']),
       ]},
-      { id:'M10', dom:'M', title:'Нелинейная динамика, хаос и турбулентность', hard:['M2','M7'], soft:['M4','M9'], math:['T03','T07','T12'], gates:['М10.1, М10.3: M2+T03; М10.2 (КАМ): M7; М10.4 (турбулентность): M9'], topics:[
-        T('М10.1','Бифуркации, предельные циклы, удвоение периода Фейгенбаума, Пуанкаре',['L1','L2','L3'],['A4','C4'],['plasma','biophys']),
-        T('М10.2','Разрушение торов (теорема КАМ), гомоклиника и гамильтонов хаос',['L1','L2','L3'],['E8'],['plasma']),
-        T('М10.3','Странные аттракторы, показатели Ляпунова и фрактальная размерность',['L1','L3'],[],['plasma','biophys']),
-        T('М10.4','Развитая турбулентность: каскад энергии и спектр Колмогорова k⁻⁵/³',['L1','L2','L3'],['E9'],['plasma'],['astro_rel']),
+      { id:'M10', dom:'M', title:'Nonlinear Dynamics, Chaos & Turbulence', hard:['M2','M7'], soft:['M4','M9'], math:['T03','T07','T12'], gates:['M10.1, M10.3: M2+T03; M10.2 (KAM): M7; M10.4 (turbulence): M9'], topics:[
+        T('M10.1','Bifurcations, limit cycles, Feigenbaum period doubling, Poincaré maps',['L1','L2','L3'],['A4','C4'],['plasma','biophys']),
+        T('M10.2','Destruction of tori (KAM theorem), homoclinic tangles, Hamiltonian chaos',['L1','L2','L3'],['E8'],['plasma']),
+        T('M10.3','Strange attractors, Lyapunov exponents and fractal dimension',['L1','L3'],[],['plasma','biophys']),
+        T('M10.4','Developed turbulence: energy cascade and Kolmogorov spectrum k⁻⁵/³',['L1','L2','L3'],['E9'],['plasma'],['astro_rel']),
       ]},
 
       // E: Electrodynamics & Plasma
-      { id:'E0', dom:'E', title:'Классический электромагнетизм (вход)', hard:[], soft:['M0'], math:['T04','T01'], topics:[
-        T('E0.1','Заряд, Кулон, Гаусс, потенциал, циркуляция, базовые уравнения Максвелла в 3D',['L1','L2','L3'],['Q5','R0','R6','R7'],['qchem','biophys','instr'],['theo_core']),
+      { id:'E0', dom:'E', title:'Classical Electromagnetism (Entry)', hard:[], soft:['M0'], math:['T04','T01'], topics:[
+        T('E0.1','Charge, Coulomb, Gauss, potential, circulation, 3D Maxwell equations',['L1','L2','L3'],['Q5','R0','R6','R7'],['qchem','biophys','instr'],['theo_core']),
       ]},
-      { id:'E1', dom:'E', title:'Релятивистская кинематика и 4-векторы', hard:[], soft:['M0'], math:['T02'], topics:[
-        T('Э1.1','Преобразования Лоренца, 4-скорость u^μ, 4-импульс p^μ, p_μ p^μ = m²c²',['L1','L2'],['Q12','B1','B2'],[],['theo_core','hep_nuc','astro_rel']),
-        T('Э1.2','4-волновой вектор k^μ, релятивистский эффект Доплера и аберрация света',['L1','L2'],['B5'],['photonics'],['astro_rel']),
-        T('Э1.3','Лагранжиан и действие релятивистской частицы в поле, 4-потенциал A^μ',['L1','L2'],['Q12','Q14','B1'],[],['theo_core','hep_nuc']),
+      { id:'E1', dom:'E', title:'Relativistic Kinematics & 4-Vectors', hard:[], soft:['M0'], math:['T02'], topics:[
+        T('E1.1','Lorentz transformations, 4-velocity u^μ, 4-momentum p^μ, p_μ p^μ = m²c²',['L1','L2'],['Q12','B1','B2'],[],['theo_core','hep_nuc','astro_rel']),
+        T('E1.2','4-wavevector k^μ, relativistic Doppler effect and aberration of light',['L1','L2'],['B5'],['photonics'],['astro_rel']),
+        T('E1.3','Action & Lagrangian of a relativistic charge in a field, 4-potential A^μ',['L1','L2'],['Q12','Q14','B1'],[],['theo_core','hep_nuc']),
       ]},
-      { id:'E2', dom:'E', title:'Заряд в полях и уравнения поля в вакууме', hard:['E0','E1'], soft:['M1'], math:['T04','T06','T10'], gates:['Э2.1: E0 + сила Лоренца; Э2.2–Э2.4: E1 + тензоры'], topics:[
-        T('Э2.1','Движение в однородных и скрещенных полях E ⊥ B, дрейф',['L1','L2','L3'],['E8'],['plasma']),
-        T('Э2.2','Тензор электромагнитного поля F^μν = ∂^μ A^ν − ∂^ν A^μ, калибровка',['L1','L2'],['Q14','Q16','B1'],[],['theo_core','hep_nuc']),
-        T('Э2.3','Ковариантная форма уравнений Максвелла в вакууме',['L1','L2'],['Q14','B1'],[],['theo_core','hep_nuc']),
-        T('Э2.4','Калибровки Лоренца и Кулона, сохранение заряда ∂_μ j^μ = 0',['L1','L2'],['Q14','Q16'],[],['hep_nuc']),
+      { id:'E2', dom:'E', title:'Charges in Fields & Vacuum Field Equations', hard:['E0','E1'], soft:['M1'], math:['T04','T06','T10'], gates:['E2.1: E0 + Lorentz force; E2.2–E2.4: E1 + tensors'], topics:[
+        T('E2.1','Motion in uniform and crossed fields E ⊥ B, E×B drift',['L1','L2','L3'],['E8'],['plasma']),
+        T('E2.2','Electromagnetic field tensor F^μν = ∂^μ A^ν − ∂^ν A^μ, gauge invariance',['L1','L2'],['Q14','Q16','B1'],[],['theo_core','hep_nuc']),
+        T('E2.3','Covariant form of Maxwell’s equations in vacuum',['L1','L2'],['Q14','B1'],[],['theo_core','hep_nuc']),
+        T('E2.4','Lorenz and Coulomb gauges, charge conservation ∂_μ j^μ = 0',['L1','L2'],['Q14','Q16'],[],['hep_nuc']),
       ]},
-      { id:'E3', dom:'E', title:'Законы сохранения и тензор энергии-импульса', hard:['E2'], soft:[], math:['T04','T10'], topics:[
-        T('Э3.1','Симметричный тензор энергии-импульса поля T^μν, бесследовость в вакууме',['L1','L2'],['B1','B3'],[],['astro_rel']),
-        T('Э3.2','Вектор Умова–Пойнтинга, максвелловский тензор натяжений, давление света',['L1','L3'],[],['photonics']),
-        T('Э3.3','Дифференциальный закон сохранения ∂_μ(T^μν_field + T^μν_matter) = 0',['L1','L2'],['B1'],[],['theo_core']),
+      { id:'E3', dom:'E', title:'Conservation Laws & Stress-Energy Tensor', hard:['E2'], soft:[], math:['T04','T10'], topics:[
+        T('E3.1','Symmetric field stress-energy tensor T^μν, tracelessness in vacuum',['L1','L2'],['B1','B3'],[],['astro_rel']),
+        T('E3.2','Poynting vector, Maxwell stress tensor, radiation pressure',['L1','L3'],[],['photonics']),
+        T('E3.3','Differential conservation law ∂_μ(T^μν_field + T^μν_matter) = 0',['L1','L2'],['B1'],[],['theo_core']),
       ]},
-      { id:'E4', dom:'E', title:'Краевые задачи и квазистационарные поля', hard:['E0'], soft:[], math:['T04','T05','T12'], topics:[
-        T('Э4.1','Уравнения Пуассона/Лапласа: разделение переменных, метод изображений',['L1','L3'],['Q5'],['qchem','biophys','instr']),
-        T('Э4.2','Метод функций Грина для краевых задач электростатики',['L1','L2','L3'],['Q11','Q13'],['qchem','condmat']),
-        T('Э4.3','Мультипольное разложение потенциалов (монополь, диполь, квадруполь)',['L1','L2','L3'],['Q15'],['qchem','biophys'],['hep_nuc']),
-        T('Э4.4','Магнитостатика токов: векторный потенциал A, магнитный дипольный момент',['L1','L2','L3'],['Q1','Q12'],['qchem','instr']),
-        T('Э4.5','Квазистационарные поля в проводниках: диффузия поля, скин-эффект, токи Фуко',['L1','L3'],['R6'],['condmat','plasma','instr']),
+      { id:'E4', dom:'E', title:'Boundary Value Problems & Quasistatic Fields', hard:['E0'], soft:[], math:['T04','T05','T12'], topics:[
+        T('E4.1','Poisson & Laplace equations: separation of variables, method of images',['L1','L3'],['Q5'],['qchem','biophys','instr']),
+        T('E4.2','Green’s function method for electrostatic boundary value problems',['L1','L2','L3'],['Q11','Q13'],['qchem','condmat']),
+        T('E4.3','Multipole expansion of potentials (monopole, dipole, quadrupole)',['L1','L2','L3'],['Q15'],['qchem','biophys'],['hep_nuc']),
+        T('E4.4','Magnetostatics of currents: vector potential A, magnetic dipole moment',['L1','L2','L3'],['Q1','Q12'],['qchem','instr']),
+        T('E4.5','Quasistatic fields in conductors: field diffusion, skin effect, eddy currents',['L1','L3'],['R6'],['condmat','plasma','instr']),
       ]},
-      { id:'E5', dom:'E', title:'ЭМ-волны, оптика и волноводы', hard:['E0'], soft:['E4','M4'], math:['T05','T11'], gates:['Э5.1–Э5.2: E0 + граничные условия; Э5.4: разделение переменных'], topics:[
-        T('Э5.1','Плоские волны в вакууме: поперечность, поляризация, Стокс, сфера Пуанкаре',['L1','L2','L3'],['Q8','B5','R6','R7'],['photonics','instr']),
-        T('Э5.2','Отражение и преломление: формулы Френеля, угол Брюстера, ПВО',['L1','L3'],['R7'],['photonics']),
-        T('Э5.3','Скалярная теория дифракции (Кирхгоф): дифракция Френеля и Фраунгофера',['L1','L3'],['Q11'],['photonics','biophys']),
-        T('Э5.4','Направляющие системы: моды TE/TM в полых волноводах, TEM в линиях',['L1','L2','L3'],['R6'],['photonics','instr']),
+      { id:'E5', dom:'E', title:'EM Waves, Optics & Waveguides', hard:['E0'], soft:['E4','M4'], math:['T05','T11'], gates:['E5.1–E5.2: E0 + boundary conditions; E5.4: separation of variables'], topics:[
+        T('E5.1','Plane waves in vacuum: transversality, polarization, Stokes, Poincaré sphere',['L1','L2','L3'],['Q8','B5','R6','R7'],['photonics','instr']),
+        T('E5.2','Reflection & refraction: Fresnel equations, Brewster angle, TIR',['L1','L3'],['R7'],['photonics']),
+        T('E5.3','Scalar diffraction theory (Kirchhoff): Fresnel and Fraunhofer diffraction',['L1','L3'],['Q11'],['photonics','biophys']),
+        T('E5.4','Guided waves: TE/TM modes in hollow waveguides, TEM in transmission lines',['L1','L2','L3'],['R6'],['photonics','instr']),
       ]},
-      { id:'E6', dom:'E', title:'Излучение зарядов и лучистое трение', hard:['E0'], soft:['E1','E2','E5'], math:['T03','T05'], topics:[
-        T('Э6.1','Запаздывающие потенциалы, потенциалы Лиенара–Вихерта',['L1']),
-        T('Э6.2','Дипольное излучение, формула Лармора, квадруполь и магнитный диполь',['L1','L2','L3'],['Q8','B5'],['photonics']),
-        T('Э6.3','Синхротронное и ондуляторное излучение релятивистских частиц',['L2','L3'],[],['plasma'],['hep_nuc','astro_rel']),
-        T('Э6.4','Сила радиационного трения Лоренца–Дирака, перенормировка массы',['L2'],['Q14'],[],['hep_nuc']),
+      { id:'E6', dom:'E', title:'Radiation of Charges & Radiation Reaction', hard:['E0'], soft:['E1','E2','E5'], math:['T03','T05'], topics:[
+        T('E6.1','Retarded potentials, Liénard–Wiechert potentials',['L1']),
+        T('E6.2','Dipole radiation, Larmor formula, quadrupole & magnetic dipole radiation',['L1','L2','L3'],['Q8','B5'],['photonics']),
+        T('E6.3','Synchrotron and undulator radiation of relativistic particles',['L2','L3'],[],['plasma'],['hep_nuc','astro_rel']),
+        T('E6.4','Lorentz–Dirac radiation reaction force, mass renormalization',['L2'],['Q14'],[],['hep_nuc']),
       ]},
-      { id:'E7', dom:'E', title:'Диспергирующие и анизотропные среды', hard:['E5'], soft:['A3'], math:['T11','T04'], topics:[
-        T('Э7.1','Частотная дисперсия ε(ω), соотношения Крамерса–Кронига',['L1','L2','L3'],['A3'],['condmat','photonics']),
-        T('Э7.2','Фазовая и групповая скорости, расплывание волновых пакетов',['L1','L3'],['Q2','R7'],['photonics','plasma']),
-        T('Э7.3','Эффект Вавилова–Черенкова и переходное излучение',['L2','L3'],[],['photonics'],['hep_nuc']),
-        T('Э7.4','Кристаллооптика: тензор ε_ij, индикатриса Френеля, двойное лучепреломление',['L3'],['R7'],['condmat','photonics']),
+      { id:'E7', dom:'E', title:'Dispersive & Anisotropic Media', hard:['E5'], soft:['A3'], math:['T11','T04'], topics:[
+        T('E7.1','Frequency dispersion ε(ω) and Kramers–Kronig relations',['L1','L2','L3'],['A3'],['condmat','photonics']),
+        T('E7.2','Phase & group velocities, dispersive spreading of wave packets',['L1','L3'],['Q2','R7'],['photonics','plasma']),
+        T('E7.3','Cherenkov effect and transition radiation',['L2','L3'],[],['photonics'],['hep_nuc']),
+        T('E7.4','Crystal optics: permittivity tensor ε_ij, Fresnel ellipsoid, birefringence',['L3'],['R7'],['condmat','photonics']),
       ]},
-      { id:'E8', dom:'E', title:'Одночастичная динамика плазмы', hard:['E0'], soft:['M0','A0'], math:['T03','T04'], topics:[
-        T('Э8.1','Дебаевский радиус r_D, плазменная частота ω_p, параметр идеальности',['L1','L3'],[],['plasma','biophys']),
-        T('Э8.2','Дрейфы ведущего центра: E×B, градиентный и кривизный дрейфы',['L1','L3'],[],['plasma']),
-        T('Э8.3','Адиабатический инвариант μ = mv_⊥²/(2B), принцип магнитной ловушки',['L1','L3'],[],['plasma']),
+      { id:'E8', dom:'E', title:'Single-Particle Plasma Dynamics', hard:['E0'], soft:['M0','A0'], math:['T03','T04'], topics:[
+        T('E8.1','Debye length r_D, plasma frequency ω_p, plasma parameter',['L1','L3'],[],['plasma','biophys']),
+        T('E8.2','Guiding-center drifts: E×B, grad-B, and curvature drifts',['L1','L3'],[],['plasma']),
+        T('E8.3','Adiabatic invariant μ = mv_⊥²/(2B), magnetic mirror principle',['L1','L3'],[],['plasma']),
       ]},
-      { id:'E9', dom:'E', title:'Волны и кинетический отклик плазмы (МГД)', hard:['E8'], soft:['A4','M9','E5'], math:['T05','T08'], gates:['Э9.1 (МГД): полезен M9; Э9.3 (Власов/Ландау): желателен A4'], topics:[
-        T('Э9.1','Магнитная гидродинамика (МГД): вмороженность, альфвеновские и МЗ-волны',['L3'],['M9'],['plasma'],['astro_rel']),
-        T('Э9.2','Холодная замагниченная плазма: ленгмюровские волны, геликоны, резонансы',['L3'],[],['plasma']),
-        T('Э9.3','Кинетика бесстолкновительной плазмы: уравнение Власова и затухание Ландау',['L3'],['A4'],['plasma']),
-        T('Э9.4','Неустойчивости плазмы: двухпотоковая и желобковая МГД',['L3'],[],['plasma']),
+      { id:'E9', dom:'E', title:'Plasma Waves & Kinetic Response (MHD)', hard:['E8'], soft:['A4','M9','E5'], math:['T05','T08'], gates:['E9.1 (MHD): M9 helpful; E9.3 (Vlasov/Landau): A4 recommended'], topics:[
+        T('E9.1','Magnetohydrodynamics (MHD): frozen-in flux, Alfvén & magnetosonic waves',['L3'],['M9'],['plasma'],['astro_rel']),
+        T('E9.2','Cold magnetized plasma: Langmuir waves, whistlers, cutoffs & resonances',['L3'],[],['plasma']),
+        T('E9.3','Collisionless plasma kinetics: Vlasov equation and Landau damping',['L3'],['A4'],['plasma']),
+        T('E9.4','Plasma instabilities: two-stream kinetic and interchange MHD instabilities',['L3'],[],['plasma']),
       ]},
 
       // Q: Quantum Mechanics, Nuclear Physics, QFT & HEP (ALL CORE PHYSICS!)
-      { id:'Q0', dom:'Q', title:'Физические истоки квантового описания (вход)', hard:[], soft:[], math:['T02'], topics:[
-        T('Q0.1','Интерференция амплитуд, суперпозиция, двухуровневые модели, измерения',['L1','L2','L3'],['A2','R7'],['qchem','photonics'],['theo_core']),
+      { id:'Q0', dom:'Q', title:'Physical Foundations of Quantum Theory (Entry)', hard:[], soft:[], math:['T02'], topics:[
+        T('Q0.1','Amplitude interference, superposition, two-level systems, measurement',['L1','L2','L3'],['A2','R7'],['qchem','photonics'],['theo_core']),
       ]},
-      { id:'Q1', dom:'Q', title:'Математический базис квантовой теории', hard:['Q0'], soft:[], math:['T02','T01'], topics:[
-        T('К1.1','Гильбертово пространство ℋ, бра/кет Дирака, эрмитовы и унитарные операторы',['L1','L2','L3'],['A2','R7'],['qchem','condmat','photonics'],['theo_core']),
-        T('К1.2','Спектральная теорема, проекционные операторы, функции от операторов',['L1','L2','L3'],['A2'],['qchem','photonics'],['theo_core']),
-        T('К1.3','Коммутаторы, обобщённое соотношение неопределённостей Робертсона–Шрёдингера',['L1','L2','L3'],['A2'],['photonics'],['theo_core']),
-        T('К1.4','Скобки Пуассона → квантование; картины Шрёдингера, Гейзенберга и Дирака',['L1','L2','L3'],['A3'],['photonics'],['theo_core']),
+      { id:'Q1', dom:'Q', title:'Mathematical Framework of Quantum Mechanics', hard:['Q0'], soft:[], math:['T02','T01'], topics:[
+        T('Q1.1','Hilbert space ℋ, Dirac bra-ket notation, Hermitian & unitary operators',['L1','L2','L3'],['A2','R7'],['qchem','condmat','photonics'],['theo_core']),
+        T('Q1.2','Spectral theorem, projection operators, functions of operators',['L1','L2','L3'],['A2'],['qchem','photonics'],['theo_core']),
+        T('Q1.3','Commutators, generalized Robertson–Schrödinger uncertainty relation',['L1','L2','L3'],['A2'],['photonics'],['theo_core']),
+        T('Q1.4','Poisson brackets → quantization; Schrödinger, Heisenberg & Dirac pictures',['L1','L2','L3'],['A3'],['photonics'],['theo_core']),
       ]},
-      { id:'Q2', dom:'Q', title:'Одномерная волновая механика', hard:['Q1'], soft:[], math:['T03','T05'], topics:[
-        T('К2.1','Уравнение Шрёдингера и плотность потока вероятности j',['L1','L3'],[],['qchem','condmat']),
-        T('К2.2','Прямоугольные потенциальные ямы и условия сшивки',['L1','L3'],[],['qchem','condmat']),
-        T('К2.3','Надбарьерное отражение, туннелирование, метод T-матрицы',['L1','L2','L3'],['Q15'],['condmat'],['hep_nuc']),
+      { id:'Q2', dom:'Q', title:'1D Wave Mechanics', hard:['Q1'], soft:[], math:['T03','T05'], topics:[
+        T('Q2.1','Schrödinger equation and probability current density j',['L1','L3'],[],['qchem','condmat']),
+        T('Q2.2','Square potential wells and wavefunction matching conditions',['L1','L3'],[],['qchem','condmat']),
+        T('Q2.3','Over-barrier reflection, tunneling, transfer-matrix (T-matrix) method',['L1','L2','L3'],['Q15'],['condmat'],['hep_nuc']),
       ]},
-      { id:'Q3', dom:'Q', title:'Гармонический осциллятор и состояния света', hard:['Q1'], soft:['M4','Q2'], math:['T02'], gates:['К3.1: Q1; К3.3–К3.4: операторы сжатия и фазовое пространство'], topics:[
-        T('К3.1','Операторы рождения/уничтожения â, â† и фоковские состояния',['L1','L2','L3'],['Q13','A2'],['condmat','photonics','qchem'],['theo_core','hep_nuc']),
-        T('К3.2','Когерентные состояния Глаубера',['L2','L3'],['R7'],['photonics']),
-        T('К3.3','Сжатые квантовые состояния SU(1,1)',['L2','L3'],['R7'],['photonics']),
-        T('К3.4','Функция распределения Вигнера на фазовом пространстве',['L2','L3'],['A1'],['photonics']),
+      { id:'Q3', dom:'Q', title:'Harmonic Oscillator & Quantum States of Light', hard:['Q1'], soft:['M4','Q2'], math:['T02'], gates:['Q3.1: Q1; Q3.3–Q3.4: squeeze operators & phase space'], topics:[
+        T('Q3.1','Creation/annihilation operators â, â† and Fock states',['L1','L2','L3'],['Q13','A2'],['condmat','photonics','qchem'],['theo_core','hep_nuc']),
+        T('Q3.2','Glauber coherent states',['L2','L3'],['R7'],['photonics']),
+        T('Q3.3','Squeezed quantum states SU(1,1)',['L2','L3'],['R7'],['photonics']),
+        T('Q3.4','Wigner quasiprobability distribution in phase space',['L2','L3'],['A1'],['photonics']),
       ]},
-      { id:'Q4', dom:'Q', title:'Теория углового момента и спин', hard:['Q1'], soft:[], math:['T02','T09'], topics:[
-        T('К4.1','Алгебра Ли su(2) и лестничные операторы J_±',['L1','L2','L3'],['Q15'],['qchem'],['theo_core','hep_nuc']),
-        T('К4.2','Спин 1/2, матрицы Паули, спиноры, сфера Блоха',['L1','L2','L3'],['A2','Q12','Q15'],['qchem','condmat','photonics'],['theo_core','hep_nuc']),
-        T('К4.3','Сложение моментов, коэффициенты Клебша–Гордана',['L1','L2','L3'],['Q15'],['qchem'],['hep_nuc']),
-        T('К4.4','Неприводимые тензорные операторы и теорема Вигнера–Эккарта',['L1','L2','L3'],['Q15'],['qchem','photonics'],['hep_nuc']),
+      { id:'Q4', dom:'Q', title:'Angular Momentum & Spin', hard:['Q1'], soft:[], math:['T02','T09'], topics:[
+        T('Q4.1','su(2) Lie algebra and ladder operators J_±',['L1','L2','L3'],['Q15'],['qchem'],['theo_core','hep_nuc']),
+        T('Q4.2','Spin-1/2, Pauli matrices, spinors, Bloch sphere',['L1','L2','L3'],['A2','Q12','Q15'],['qchem','condmat','photonics'],['theo_core','hep_nuc']),
+        T('Q4.3','Addition of angular momenta, Clebsch–Gordan coefficients',['L1','L2','L3'],['Q15'],['qchem'],['hep_nuc']),
+        T('Q4.4','Irreducible tensor operators and Wigner–Eckart theorem',['L1','L2','L3'],['Q15'],['qchem','photonics'],['hep_nuc']),
       ]},
-      { id:'Q5', dom:'Q', title:'Центральное поле и атом водорода', hard:['Q2','Q4'], soft:['M3'], math:['T05'], topics:[
-        T('К5.1','Разделение переменных в сферических координатах, сферические гармоники Y_lm',['L1','L2','L3'],['Q15','R3'],['qchem','condmat']),
-        T('К5.2','Радиальное уравнение Шрёдингера, спектр кулоновского поля, вырождение',['L1','L2','L3'],['R3'],['qchem','condmat']),
-        T('К5.3','Скрытая симметрия SO(4) кулоновского потенциала и вектор Рунге–Ленца',['L1'],[],['qchem']),
+      { id:'Q5', dom:'Q', title:'Central Potentials & the Hydrogen Atom', hard:['Q2','Q4'], soft:['M3'], math:['T05'], topics:[
+        T('Q5.1','Separation in spherical coordinates, spherical harmonics Y_lm',['L1','L2','L3'],['Q15','R3'],['qchem','condmat']),
+        T('Q5.2','Radial Schrödinger equation, Coulomb spectrum, accidental degeneracy',['L1','L2','L3'],['R3'],['qchem','condmat']),
+        T('Q5.3','Hidden SO(4) symmetry of the Coulomb potential & Runge–Lenz vector',['L1'],[],['qchem']),
       ]},
-      { id:'Q6', dom:'Q', title:'Матрица плотности, измерение и квант. инф.', hard:['Q1'], soft:['Q4'], math:['T02','T08'], topics:[
-        T('К6.1','Чистые и смешанные состояния, матрица плотности ρ̂, уравнение фон Неймана',['L1','L2','L3'],['A2','A3','R7'],['photonics','condmat']),
-        T('К6.2','Редукция состояния, декогеренция, частичный след Tr_B(ρ̂)',['L2','L3'],['A3'],['photonics','biophys']),
-        T('К6.3','Квантовая запутанность: ЭПР, неравенства Белла и границы CHSH',['L3'],[],['photonics']),
+      { id:'Q6', dom:'Q', title:'Density Matrix, Measurement & Quantum Info', hard:['Q1'], soft:['Q4'], math:['T02','T08'], topics:[
+        T('Q6.1','Pure & mixed states, density matrix ρ̂, von Neumann equation',['L1','L2','L3'],['A2','A3','R7'],['photonics','condmat']),
+        T('Q6.2','State reduction, decoherence, partial trace Tr_B(ρ̂)',['L2','L3'],['A3'],['photonics','biophys']),
+        T('Q6.3','Quantum entanglement: EPR paradox, Bell inequalities & CHSH bounds',['L3'],[],['photonics']),
       ]},
-      { id:'Q7', dom:'Q', title:'Приближённые методы (ТВ, вариация, ВКБ)', hard:['Q2'], soft:['Q5'], math:['T01','T05'], topics:[
-        T('К7.1','Стационарная теория возмущений без вырождения и с вырождением',['L1','L2','L3'],['Q15'],['qchem','condmat']),
-        T('К7.2','Вариационный метод Рэлея–Ритца',['L1','L3'],[],['qchem','condmat']),
-        T('К7.3','Квазиклассика (ВКБ), функции Эйри, правило Бора–Зоммерфельда',['L1','L2'],['Q15'],['qchem'],['hep_nuc']),
-        T('К7.4','Комплексный метод ВКБ: линии Стокса, римановы поверхности',['L1']),
-        T('К7.5','Атом во внешних полях: эффекты Зеемана, Пашена–Бака, Штарка и сверхтонкая структура',['L1','L2','L3'],['C6'],['qchem','photonics']),
+      { id:'Q7', dom:'Q', title:'Approximation Methods (PT, Variation, WKB)', hard:['Q2'], soft:['Q5'], math:['T01','T05'], topics:[
+        T('Q7.1','Time-independent perturbation theory (non-degenerate & degenerate)',['L1','L2','L3'],['Q15'],['qchem','condmat']),
+        T('Q7.2','Rayleigh–Ritz variational method',['L1','L3'],[],['qchem','condmat']),
+        T('Q7.3','Semiclassical (WKB) method, Airy functions, Bohr–Sommerfeld rule',['L1','L2'],['Q15'],['qchem'],['hep_nuc']),
+        T('Q7.4','Complex WKB method: Stokes lines, Riemann surfaces',['L1']),
+        T('Q7.5','Atoms in external fields: Zeeman, Paschen–Back, Stark & hyperfine structure',['L1','L2','L3'],['C6'],['qchem','photonics']),
       ]},
-      { id:'Q8', dom:'Q', title:'Нестационарная динамика и квант. излучение', hard:['Q1'], soft:['Q7','E5'], math:['T03','T11'], gates:['К8.1–К8.2: Q1, Q4; К8.5: E5/Q4'], topics:[
-        T('К8.1','Оператор эволюции и хронологический интеграл Дайсона',['L1','L2'],['Q14'],['photonics'],['hep_nuc']),
-        T('К8.2','Осцилляции Раби и одетые состояния',['L2','L3'],['R7'],['photonics']),
-        T('К8.3','Золотое правило Ферми',['L1','L2','L3'],['Q15','R7'],['photonics','qchem','biophys'],['hep_nuc']),
-        T('К8.4','Адиабатическая теорема Борна–Фока и геометрическая фаза Берри',['L2','L3'],['A6'],['condmat','qchem','photonics']),
-        T('К8.5','Спонтанное и вынужденное излучение, мультипольные правила отбора',['L1','L2','L3'],['Q15','R7'],['photonics','qchem','biophys'],['hep_nuc']),
+      { id:'Q8', dom:'Q', title:'Time-Dependent Dynamics & Quantum Radiation', hard:['Q1'], soft:['Q7','E5'], math:['T03','T11'], gates:['Q8.1–Q8.2: Q1, Q4; Q8.5: E5/Q4'], topics:[
+        T('Q8.1','Time-evolution operator and Dyson chronological series',['L1','L2'],['Q14'],['photonics'],['hep_nuc']),
+        T('Q8.2','Rabi oscillations and dressed states',['L2','L3'],['R7'],['photonics']),
+        T('Q8.3','Fermi’s golden rule',['L1','L2','L3'],['Q15','R7'],['photonics','qchem','biophys'],['hep_nuc']),
+        T('Q8.4','Born–Fock adiabatic theorem and geometric Berry phase',['L2','L3'],['A6'],['condmat','qchem','photonics']),
+        T('Q8.5','Spontaneous & stimulated emission, multipole selection rules',['L1','L2','L3'],['Q15','R7'],['photonics','qchem','biophys'],['hep_nuc']),
       ]},
-      { id:'Q9', dom:'Q', title:'Тождественность частиц и вторичное квантование', hard:['Q1'], soft:['Q4','Q6'], math:['T02'], topics:[
-        T('К9.1','Постулат симметризации (бозоны/фермионы), принцип Паули, определители Слэтера',['L1','L2','L3'],['A2','Q15'],['qchem','condmat'],['hep_nuc']),
-        T('К9.2','Вторичное квантование: операторы поля ψ̂(r), ψ̂†(r) в пространстве Фока',['L1','L2','L3'],['A2','A6','Q13'],['condmat','qchem'],['hep_nuc']),
-        T('К9.3','Обменное взаимодействие: орто- и парагелий, модель Гейзенберга',['L1','L3'],['A6'],['qchem','condmat']),
-        T('К9.4','Метод самосогласованного поля Хартри–Фока, термы атомов, LS- и jj-связи',['L2','L3'],['Q15'],['qchem','condmat']),
+      { id:'Q9', dom:'Q', title:'Identical Particles & Second Quantization', hard:['Q1'], soft:['Q4','Q6'], math:['T02'], topics:[
+        T('Q9.1','Symmetrization postulate (bosons/fermions), Pauli exclusion, Slater determinants',['L1','L2','L3'],['A2','Q15'],['qchem','condmat'],['hep_nuc']),
+        T('Q9.2','Second quantization: field operators ψ̂(r), ψ̂†(r) in Fock space',['L1','L2','L3'],['A2','A6','Q13'],['condmat','qchem'],['hep_nuc']),
+        T('Q9.3','Exchange interaction: ortho-/para-helium, Heisenberg spin model',['L1','L3'],['A6'],['qchem','condmat']),
+        T('Q9.4','Hartree–Fock self-consistent field, atomic terms, LS & jj coupling',['L2','L3'],['Q15'],['qchem','condmat']),
       ]},
-      { id:'Q10', dom:'Q', title:'Симметрии в квантовой теории', hard:['Q4'], soft:['E1','Q12'], math:['T09'], gates:['К10.1: Q4; К10.2: E1; К10.3: T09'], topics:[
-        T('К10.1','Дискретные симметрии P, C, T и теорема Крамерса',['L1','L2','L3'],['Q15','Q16'],['qchem','condmat'],['hep_nuc']),
-        T('К10.2','2-спинорный анализ ван дер Вардена, группа Лоренца SL(2, C)',['L1'],['Q12','Q16'],[],['hep_nuc']),
-        T('К10.3','Унитарная симметрия SU(3) и унитарные мультиплеты',['L1'],['Q16'],[],['hep_nuc']),
+      { id:'Q10', dom:'Q', title:'Symmetries in Quantum Theory', hard:['Q4'], soft:['E1','Q12'], math:['T09'], gates:['Q10.1: Q4; Q10.2: E1; Q10.3: T09'], topics:[
+        T('Q10.1','Discrete symmetries P, C, T and Kramers’ degeneracy theorem',['L1','L2','L3'],['Q15','Q16'],['qchem','condmat'],['hep_nuc']),
+        T('Q10.2','van der Waerden 2-spinor calculus, Lorentz group SL(2, C)',['L1'],['Q12','Q16'],[],['hep_nuc']),
+        T('Q10.3','Unitary SU(3) symmetry and unitary multiplets',['L1'],['Q16'],[],['hep_nuc']),
       ]},
-      { id:'Q11', dom:'Q', title:'Квантовая теория рассеяния', hard:['Q2'], soft:['Q5','E4'], math:['T05'], topics:[
-        T('К11.1','Интегральное уравнение Липпмана–Швингера и борновский ряд',['L1','L2'],['Q14','Q15'],['condmat'],['hep_nuc']),
-        T('К11.2','Метод парциальных волн: фазовые сдвиги δ_l, S-матрица, оптическая теорема',['L1','L2'],['Q15'],[],['hep_nuc']),
-        T('К11.3','Рассеяние медленных частиц (длина рассеяния) и резонансы Брейта–Вигнера',['L1','L2'],['Q15','A2'],['condmat'],['hep_nuc']),
+      { id:'Q11', dom:'Q', title:'Quantum Scattering Theory', hard:['Q2'], soft:['Q5','E4'], math:['T05'], topics:[
+        T('Q11.1','Lippmann–Schwinger integral equation and Born series',['L1','L2'],['Q14','Q15'],['condmat'],['hep_nuc']),
+        T('Q11.2','Partial wave analysis: phase shifts δ_l, S-matrix, optical theorem',['L1','L2'],['Q15'],[],['hep_nuc']),
+        T('Q11.3','Low-energy scattering (scattering length) and Breit–Wigner resonances',['L1','L2'],['Q15','A2'],['condmat'],['hep_nuc']),
       ]},
-      { id:'Q12', dom:'Q', title:'Релятивистская квантовая механика', hard:['Q1','E1'], soft:['Q4'], math:['T02','T10'], topics:[
-        T('К12.1','Уравнение Клейна–Гордона–Фока',['L1'],['Q13'],[],['hep_nuc']),
-        T('К12.2','Уравнение Дирака, матрицы Клиффорда γ^μ, спиноры Дирака',['L1','L2'],['Q13','Q16'],[],['hep_nuc','theo_core']),
-        T('К12.3','Уравнение Паули, спин-орбитальное взаимодействие, фактор Ланде g = 2',['L1','L2','L3'],['Q15'],['qchem','condmat'],['hep_nuc']),
-        T('К12.4','Релятивистский спектр водорода, тонкая структура, парадокс Клейна',['L1'],[],[],['hep_nuc']),
+      { id:'Q12', dom:'Q', title:'Relativistic Quantum Mechanics', hard:['Q1','E1'], soft:['Q4'], math:['T02','T10'], topics:[
+        T('Q12.1','Klein–Gordon–Fock equation',['L1'],['Q13'],[],['hep_nuc']),
+        T('Q12.2','Dirac equation, Clifford γ^μ matrices, Dirac spinors',['L1','L2'],['Q13','Q16'],[],['hep_nuc','theo_core']),
+        T('Q12.3','Pauli equation, spin-orbit coupling, Landé factor g = 2',['L1','L2','L3'],['Q15'],['qchem','condmat'],['hep_nuc']),
+        T('Q12.4','Relativistic hydrogen spectrum, fine structure, Klein paradox',['L1'],[],[],['hep_nuc']),
       ]},
-      { id:'Q13', dom:'Q', title:'Квантование полей и континуальный интеграл', hard:['Q12'], soft:['Q9','M8'], math:['T06','T05'], topics:[
-        T('К13.1','Каноническое квантование скалярных полей',['L1','L2'],['G4'],['condmat'],['hep_nuc']),
-        T('К13.2','Каноническое квантование поля Дирака',['L1'],[],[],['hep_nuc']),
-        T('К13.3','Функциональный интеграл Фейнмана по траекториям',['L1','L2','L3'],['A3'],['condmat'],['hep_nuc']),
-        T('К13.4','Причинный пропагатор Фейнмана и T-упорядочение',['L1','L2'],['A2','A3'],['condmat'],['hep_nuc']),
+      { id:'Q13', dom:'Q', title:'Field Quantization & Path Integrals', hard:['Q12'], soft:['Q9','M8'], math:['T06','T05'], topics:[
+        T('Q13.1','Canonical quantization of scalar fields',['L1','L2'],['G4'],['condmat'],['hep_nuc']),
+        T('Q13.2','Canonical quantization of the Dirac field',['L1'],[],[],['hep_nuc']),
+        T('Q13.3','Feynman path integral formulation',['L1','L2','L3'],['A3'],['condmat'],['hep_nuc']),
+        T('Q13.4','Causal Feynman propagator and time-ordering (T-product)',['L1','L2'],['A2','A3'],['condmat'],['hep_nuc']),
       ]},
-      { id:'Q14', dom:'Q', title:'Квантовая электродинамика (КЭД) и перенормировки', hard:['Q13','E2'], soft:['Q11'], math:['T05'], topics:[
-        T('К14.1','Локальная калибровка U(1) и ковариантная производная D_μ',['L1'],['Q16'],[],['hep_nuc']),
-        T('К14.2','Матрица рассеяния S, теорема Вика и диаграммы Фейнмана',['L1'],[],[],['hep_nuc']),
-        T('К14.3','Сечения Клейна–Нишины и аннигиляция e⁺e⁻ → μ⁺μ⁻',['L1'],[],[],['hep_nuc']),
-        T('К14.4','1-петлевые расходимости, поляризация вакуума, аномальный момент (g−2)',['L1'],[],[],['hep_nuc']),
-        T('К14.5','Размерная регуляризация, перенормировка заряда, бегущая константа α(q²)',['L1','L2','L3'],['A3'],['condmat'],['hep_nuc']),
+      { id:'Q14', dom:'Q', title:'Quantum Electrodynamics (QED) & Renormalization', hard:['Q13','E2'], soft:['Q11'], math:['T05'], topics:[
+        T('Q14.1','Local U(1) gauge invariance and covariant derivative D_μ',['L1'],['Q16'],[],['hep_nuc']),
+        T('Q14.2','S-matrix, Wick’s theorem, and Feynman diagrams',['L1'],[],[],['hep_nuc']),
+        T('Q14.3','Klein–Nishina cross-section and e⁺e⁻ → μ⁺μ⁻ annihilation',['L1'],[],[],['hep_nuc']),
+        T('Q14.4','1-loop divergences, vacuum polarization, anomalous magnetic moment (g−2)',['L1'],[],[],['hep_nuc']),
+        T('Q14.5','Dimensional regularization, charge renormalization, running α(q²)',['L1','L2','L3'],['A3'],['condmat'],['hep_nuc']),
       ]},
-      { id:'Q15', dom:'Q', title:'Ядерная физика: структура, распады и реакции [NEW]', hard:['Q4','Q5','Q11'], soft:['Q7','Q9','Q12'], math:['T02','T05','T09'], gates:['К15.1–К15.2: Q4+Q5; К15.3: Q8/Q12; К15.4: Q11'], topics:[
-        T('К15.1','Свойства ядер, энергия связи, капельная модель Вайцзеккера, ядерные силы и изоспин SU(2)',['L1','L2'],['G2'],[],['hep_nuc','astro_rel']),
-        T('К15.2','Оболочечная модель ядра (спин-орбита, магические числа) и коллективные возбуждения',['L1'],[],[],['hep_nuc']),
-        T('К15.3','Распады: α-туннелирование Гамова, β-распад Ферми и нарушение чётности, γ-мультиполи',['L1','L2'],['Q16'],[],['hep_nuc']),
-        T('К15.4','Ядерные реакции: составное ядро Бора, резонансы Брейта–Вигнера, деление и синтез',['L1','L2','L3'],['G2'],['plasma'],['hep_nuc','astro_rel']),
+      { id:'Q15', dom:'Q', title:'Nuclear Physics: Structure, Decays & Reactions', hard:['Q4','Q5','Q11'], soft:['Q7','Q9','Q12'], math:['T02','T05','T09'], gates:['Q15.1–Q15.2: Q4+Q5; Q15.3: Q8/Q12; Q15.4: Q11'], topics:[
+        T('Q15.1','Nuclear properties, binding energy, Weizsäcker liquid-drop model, SU(2) isospin',['L1','L2'],['G2'],[],['hep_nuc','astro_rel']),
+        T('Q15.2','Nuclear shell model (spin-orbit, magic numbers) and collective excitations',['L1'],[],[],['hep_nuc']),
+        T('Q15.3','Decays: Gamow α-tunneling, Fermi β-decay & parity violation, γ-multipoles',['L1','L2'],['Q16'],[],['hep_nuc']),
+        T('Q15.4','Nuclear reactions: Bohr compound nucleus, Breit–Wigner, fission & fusion',['L1','L2','L3'],['G2'],['plasma'],['hep_nuc','astro_rel']),
       ]},
-      { id:'Q16', dom:'Q', title:'Калибровочные теории и Стандартная модель ФЭЧ [NEW]', hard:['Q14'], soft:['Q10','Q15'], math:['T09','T06','T10'], gates:['К16.1–К16.2: Q13–Q14 + T09; К16.3–К16.4: сборка СМ'], topics:[
-        T('К16.1','Неабелевы калибровочные теории Янга–Миллса SU(N), ковариантная производная',['L1'],[],[],['hep_nuc']),
-        T('К16.2','Спонтанное нарушение симметрии, теорема Голдстоуна и механизм Хиггса',['L1','L2','L3'],['A3'],['condmat'],['hep_nuc']),
-        T('К16.3','Электрослабая теория SU(2)_L × U(1)_Y, бозоны W±, Z⁰ и матрица смешивания CKM',['L1'],[],[],['hep_nuc']),
-        T('К16.4','Основы КХД (SU(3)_c): асимптотическая свобода, конфайнмент, партонная модель',['L1'],[],[],['hep_nuc']),
+      { id:'Q16', dom:'Q', title:'Gauge Theories & the Standard Model of HEP', hard:['Q14'], soft:['Q10','Q15'], math:['T09','T06','T10'], gates:['Q16.1–Q16.2: Q13–Q14 + T09; Q16.3–Q16.4: Standard Model assembly'], topics:[
+        T('Q16.1','Non-Abelian Yang–Mills gauge theories SU(N), covariant derivative',['L1'],[],[],['hep_nuc']),
+        T('Q16.2','Spontaneous symmetry breaking, Goldstone theorem, Higgs mechanism',['L1','L2','L3'],['A3'],['condmat'],['hep_nuc']),
+        T('Q16.3','Electroweak theory SU(2)_L × U(1)_Y, W±/Z⁰ bosons, CKM mixing matrix',['L1'],[],[],['hep_nuc']),
+        T('Q16.4','QCD basics (SU(3)_c): asymptotic freedom, confinement, parton model',['L1'],[],[],['hep_nuc']),
       ]},
 
-      // A: Statistical Physics & Kinetics
-      { id:'A0', dom:'A', title:'Термодинамическая база (вход)', hard:[], soft:[], math:['T01'], topics:[
-        T('A0.1','Состояния, 1-й и 2-й законы, температура, работа/теплота, энтропия, потенциалы',['L1','L2','L3'],['M9','E8','B1','B5'],['qchem','biophys','condmat'],['theo_core']),
+      // A: Statistical Physics, Kinetics & Condensed Matter
+      { id:'A0', dom:'A', title:'Thermodynamics Foundations (Entry)', hard:[], soft:[], math:['T01'], topics:[
+        T('A0.1','States, 1st & 2nd laws, temperature, work/heat, entropy, potentials',['L1','L2','L3'],['M9','E8','B1','B5'],['qchem','biophys','condmat'],['theo_core']),
       ]},
-      { id:'A1', dom:'A', title:'Равновесная термодинамика и ансамбли Гиббса', hard:['A0'], soft:['M6'], math:['T08','T01'], topics:[
-        T('А1.1','Фазовое пространство, микроканонический ансамбль, эргодичность, S = ln ΔΓ',['L1','L2','L3'],['G4'],['qchem','biophys'],['theo_core']),
-        T('А1.2','Канонический и большой канонический ансамбли, статсуммы Z, Ξ и потенциалы F, Ω',['L1','L2','L3'],['G4'],['qchem','condmat','biophys'],['theo_core']),
-        T('А1.3','Дифференциальные формы Пфаффа в аксиоматике Каратеодори',['L1'],[],['qchem']),
-        T('А1.4','Теорема о равнораспределении энергии и классический предел',['L1','L3'],[],['qchem','biophys']),
+      { id:'A1', dom:'A', title:'Equilibrium Thermodynamics & Gibbs Ensembles', hard:['A0'], soft:['M6'], math:['T08','T01'], topics:[
+        T('A1.1','Phase space, microcanonical ensemble, ergodicity, S = ln ΔΓ',['L1','L2','L3'],['G4'],['qchem','biophys'],['theo_core']),
+        T('A1.2','Canonical & grand canonical ensembles, partition functions Z, Ξ, potentials F, Ω',['L1','L2','L3'],['G4'],['qchem','condmat','biophys'],['theo_core']),
+        T('A1.3','Pfaffian differential forms in Carathéodory’s axiomatics',['L1'],[],['qchem']),
+        T('A1.4','Equipartition theorem and classical limit',['L1','L3'],[],['qchem','biophys']),
       ]},
-      { id:'A2', dom:'A', title:'Квантовые газы и конденсированное состояние', hard:['A1','Q1'], soft:['Q9'], math:['T08'], topics:[
-        T('А2.1','Вырожденный ферми-газ: энергия Ферми, теплоёмкость, релятивистский предел',['L1','L2','L3'],['G1','G2','R3'],['condmat'],['astro_rel']),
-        T('А2.2','Бозе-эйнштейновская конденсация и термодинамика фотонного газа Планка',['L1','L2','L3'],['B5'],['condmat','photonics'],['astro_rel']),
-        T('А2.3','Слабонеидеальный бозе-газ: преобразование Боголюбова, сверхтекучесть (ЛЛ-9)',['L3'],[],['condmat']),
-        T('А2.4','Теория ферми-жидкости Ландау и куперовское спаривание БКШ (ЛЛ-9)',['L3'],[],['condmat']),
+      { id:'A2', dom:'A', title:'Quantum Gases & Quantum Liquids', hard:['A1','Q1'], soft:['Q9'], math:['T08'], topics:[
+        T('A2.1','Degenerate Fermi gas: Fermi energy, heat capacity, relativistic limit',['L1','L2','L3'],['G1','G2','R3'],['condmat'],['astro_rel']),
+        T('A2.2','Bose–Einstein condensation and Planck photon gas thermodynamics',['L1','L2','L3'],['B5'],['condmat','photonics'],['astro_rel']),
+        T('A2.3','Weakly interacting Bose gas: Bogoliubov transform, superfluidity (LL-9)',['L3'],[],['condmat']),
+        T('A2.4','Landau Fermi-liquid theory and BCS Cooper pairing (LL-9)',['L3'],[],['condmat']),
       ]},
-      { id:'A3', dom:'A', title:'Флуктуации, фазовые переходы и линейный отклик', hard:['A1'], soft:['A2','Q6'], math:['T08','T11'], gates:['А3.1–А3.2: A1; А3.3–А3.4: Q1/Q6 для квантового отклика'], topics:[
-        T('А3.1','Гауссовы флуктуации термодинамических величин',['L1','L3'],['R5'],['biophys','instr']),
-        T('А3.2','Теория фазовых переходов II рода Ландау',['L1','L2','L3'],['Q16'],['condmat','biophys'],['hep_nuc']),
-        T('А3.3','Формулы линейного отклика Кубо и корреляционные функции',['L2','L3'],['E7'],['condmat','biophys']),
-        T('А3.4','Флуктуационно-диссипационная теорема (ФДТ) и формула Найквиста',['L2','L3'],['E7','R5'],['condmat','biophys','instr']),
-        T('А3.5','Критические явления и ренормгруппа Вильсона: масштабная инвариантность (мост с Q14.5)',['L1','L2','L3'],['Q14'],['condmat'],['hep_nuc']),
+      { id:'A3', dom:'A', title:'Fluctuations, Phase Transitions & Linear Response', hard:['A1'], soft:['A2','Q6'], math:['T08','T11'], gates:['A3.1–A3.2: A1; A3.3–A3.4: Q1/Q6 for full quantum response'], topics:[
+        T('A3.1','Gaussian fluctuations of thermodynamic quantities',['L1','L3'],['R5'],['biophys','instr']),
+        T('A3.2','Landau theory of second-order phase transitions',['L1','L2','L3'],['Q16'],['condmat','biophys'],['hep_nuc']),
+        T('A3.3','Kubo linear-response formulas and correlation functions',['L2','L3'],['E7'],['condmat','biophys']),
+        T('A3.4','Fluctuation-dissipation theorem (FDT) and Johnson–Nyquist formula',['L2','L3'],['E7','R5'],['condmat','biophys','instr']),
+        T('A3.5','Critical phenomena & Wilson renormalization group: scaling (bridge to Q14.5)',['L1','L2','L3'],['Q14'],['condmat'],['hep_nuc']),
       ]},
-      { id:'A4', dom:'A', title:'Физическая кинетика и стохастика', hard:['A1'], soft:['M9'], math:['T08','T03'], topics:[
-        T('А4.1','Цепочка уравнений ББГКИ',['L1'],[],['plasma']),
-        T('А4.2','Кинетическое уравнение Больцмана, H-теорема, τ-приближение',['L1','L2','L3'],['E9','G3'],['plasma','condmat'],['astro_rel']),
-        T('А4.3','Интеграл столкновений Ландау и интеграл Балеску–Ленарда',['L2','L3'],['E9'],['plasma']),
-        T('А4.4','Броуновское движение, уравнение Ланжевена и Фоккера–Планка',['L1','L3'],['R5'],['biophys','instr']),
+      { id:'A4', dom:'A', title:'Physical Kinetics & Stochastic Processes', hard:['A1'], soft:['M9'], math:['T08','T03'], topics:[
+        T('A4.1','BBGKY hierarchy',['L1'],[],['plasma']),
+        T('A4.2','Boltzmann kinetic equation, H-theorem, relaxation-time approximation',['L1','L2','L3'],['E9','G3'],['plasma','condmat'],['astro_rel']),
+        T('A4.3','Landau and Balescu–Lenard collision integrals',['L2','L3'],['E9'],['plasma']),
+        T('A4.4','Brownian motion, Langevin and Fokker–Planck equations',['L1','L3'],['R5'],['biophys','instr']),
       ]},
-      { id:'A5', dom:'A', title:'Гидродинамический предел и релятивистские среды', hard:['A4','M9'], soft:['B3'], math:['T05'], topics:[
-        T('А5.1','Метод Чепмена–Энскога',['L1','L2'],['M9'],['plasma']),
-        T('А5.2','Микроскопический вывод вязкости η и теплопроводности κ',['L1','L3'],[],['condmat','biophys']),
-        T('А5.3','Релятивистская гидродинамика в 4D-ковариантном виде (ЛЛ-6)',['L2'],['B1','G2'],[],['astro_rel','hep_nuc']),
-        T('А5.4','Нелинейные разрывы: условия Рэнкина–Гюгонио, ударные волны',['L2','L3'],['E9'],['plasma'],['astro_rel']),
+      { id:'A5', dom:'A', title:'Hydrodynamic Limit & Relativistic Media', hard:['A4','M9'], soft:['B3'], math:['T05'], topics:[
+        T('A5.1','Chapman–Enskog expansion',['L1','L2'],['M9'],['plasma']),
+        T('A5.2','Microscopic derivation of viscosity η and thermal conductivity κ',['L1','L3'],[],['condmat','biophys']),
+        T('A5.3','4D-covariant relativistic hydrodynamics (LL-6)',['L2'],['B1','G2'],[],['astro_rel','hep_nuc']),
+        T('A5.4','Nonlinear discontinuities: Rankine–Hugoniot conditions, shock waves',['L2','L3'],['E9'],['plasma'],['astro_rel']),
       ]},
-      { id:'A6', dom:'A', title:'Физика конденсированного состояния и твёрдого тела', hard:['A2','Q2','Q9'], soft:['A3','M4','M8','Q10'], math:['T02','T05','T08','T09'], gates:['А6.1–А6.2: Q2+A2+T02; А6.3–А6.4: Q9, A3 и фаза Берри Q8.4'], topics:[
-        T('А6.1','Кристаллические и обратные решётки, зоны Бриллюэна, фононы (Эйнштейн, Дебай)',['L1','L2','L3'],['C9'],['condmat']),
-        T('А6.2','Теорема Блоха, зонная теория (металлы/полупроводники), эффективная масса, поверхность Ферми',['L1','L2','L3'],['R3','C9'],['condmat','instr']),
-        T('А6.3','Магнетизм твёрдых тел: Изинг, гейзенберговский обмен, ферро-/АФМ и магноны',['L1','L2','L3'],['Q9','C7'],['condmat']),
-        T('А6.4','Топологические фазы: квантовый эффект Холла (целочисленный/дробный), инвариант Черна',['L1','L2','L3'],['Q8'],['condmat','photonics']),
+      { id:'A6', dom:'A', title:'Condensed Matter & Solid-State Physics', hard:['A2','Q2','Q9'], soft:['A3','M4','M8','Q10'], math:['T02','T05','T08','T09'], gates:['A6.1–A6.2: Q2+A2+T02; A6.3–A6.4: Q9, A3 & Berry phase Q8.4'], topics:[
+        T('A6.1','Crystal & reciprocal lattices, Brillouin zones, phonons (Einstein, Debye)',['L1','L2','L3'],['C9'],['condmat']),
+        T('A6.2','Bloch’s theorem, band theory (metals/semiconductors), effective mass, Fermi surface',['L1','L2','L3'],['R3','C9'],['condmat','instr']),
+        T('A6.3','Solid-state magnetism: Ising, Heisenberg exchange, ferro-/AFM & magnons',['L1','L2','L3'],['Q9','C7'],['condmat']),
+        T('A6.4','Topological phases: integer/fractional quantum Hall effect, Chern invariant',['L1','L2','L3'],['Q8'],['condmat','photonics']),
       ]},
 
       // B: General Relativity
-      { id:'B0', dom:'B', title:'Физические основы ОТО (вход)', hard:[], soft:[], math:['T01'], topics:[
-        T('B0.1','Принцип эквивалентности, локальная ИСО, идея геодезических',['L1'],[],[],['theo_core','astro_rel']),
+      { id:'B0', dom:'B', title:'Physical Foundations of GR (Entry)', hard:[], soft:[], math:['T01'], topics:[
+        T('B0.1','Equivalence principle, local inertial frames, geodesic motion',['L1'],[],[],['theo_core','astro_rel']),
       ]},
-      { id:'B2', dom:'B', title:'Риманова геометрия и дифференциальные формы', hard:['B0'], soft:['E1'], math:['T07','T10'], topics:[
-        T('Б2.1','Касательные пространства, 1-формы и внешнее дифференцирование Картана',['L1','L2'],['G3'],[],['theo_core']),
-        T('Б2.2','Метрика g_μν, символы Кристоффеля Γ, ковариантная производная, геодезические',['L1','L2'],['G3'],[],['theo_core','astro_rel']),
-        T('Б2.3','Тензор кривизны Римана R^α_βμν, тензор Риччи R_μν, уравнения Картана',['L1'],[],[],['theo_core']),
-        T('Б2.4','Тождества Бьянки и уравнение девиации геодезических',['L1'],[],[],['theo_core']),
+      { id:'B2', dom:'B', title:'Riemannian Geometry & Differential Forms', hard:['B0'], soft:['E1'], math:['T07','T10'], topics:[
+        T('B2.1','Tangent spaces, 1-forms and Cartan exterior differentiation',['L1','L2'],['G3'],[],['theo_core']),
+        T('B2.2','Metric g_μν, Christoffel symbols Γ, covariant derivative, geodesics',['L1','L2'],['G3'],[],['theo_core','astro_rel']),
+        T('B2.3','Riemann curvature R^α_βμν, Ricci tensor R_μν, Cartan structure equations',['L1'],[],[],['theo_core']),
+        T('B2.4','Bianchi identities and geodesic deviation equation',['L1'],[],[],['theo_core']),
       ]},
-      { id:'B1', dom:'B', title:'Релятивистские источники гравитации', hard:['E1','B2'], soft:['A0'], math:['T10'], gates:['Б1.1 в СТО может идти до B2; Б1.2 требует B2'], topics:[
-        T('Б1.1','Тензор энергии-импульса T^μν для пыли, идеальной жидкости, поля',['L1','L2'],['G2'],[],['theo_core','astro_rel']),
-        T('Б1.2','4-ковариантный закон сохранения ∇_μ T^μν = 0',['L1','L2'],['A5','G2'],[],['theo_core','astro_rel']),
+      { id:'B1', dom:'B', title:'Relativistic Sources of Gravity', hard:['E1','B2'], soft:['A0'], math:['T10'], gates:['B1.1 in flat SR can precede B2; B1.2 requires B2'], topics:[
+        T('B1.1','Stress-energy tensor T^μν for dust, perfect fluid, and EM field',['L1','L2'],['G2'],[],['theo_core','astro_rel']),
+        T('B1.2','4-covariant conservation law ∇_μ T^μν = 0',['L1','L2'],['A5','G2'],[],['theo_core','astro_rel']),
       ]},
-      { id:'B3', dom:'B', title:'Уравнения тяготения Эйнштейна', hard:['B1','B2'], soft:['M8'], math:['T06','T10'], topics:[
-        T('Б3.1','Вариационный принцип Гильберта, действие S_EH, тензор Эйнштейна G_μν',['L1','L2'],['G2'],[],['theo_core','astro_rel']),
-        T('Б3.2','Ньютоновский слабый предел и линеаризованные уравнения ОТО',['L1'],[],[],['astro_rel']),
-        T('Б3.3','Псевдотензор энергии-импульса гравитационного поля Ландау–Лифшица',['L1']),
-        T('Б3.4','3+1 расщепление пространства-времени (формализм ADM)',['L1'],[],[],['astro_rel']),
+      { id:'B3', dom:'B', title:'Einstein Field Equations', hard:['B1','B2'], soft:['M8'], math:['T06','T10'], topics:[
+        T('B3.1','Einstein–Hilbert variational principle, action S_EH, Einstein tensor G_μν',['L1','L2'],['G2'],[],['theo_core','astro_rel']),
+        T('B3.2','Newtonian weak-field limit and linearized GR',['L1'],[],[],['astro_rel']),
+        T('B3.3','Landau–Lifshitz gravitational stress-energy pseudotensor',['L1']),
+        T('B3.4','3+1 spacetime foliation (ADM formalism)',['L1'],[],[],['astro_rel']),
       ]},
-      { id:'B4', dom:'B', title:'Вакуумные решения и физика чёрных дыр', hard:['B3'], soft:[], math:['T03','T10'], topics:[
-        T('Б4.1','Геометрия Шварцшильда и теорема Биркгофа',['L1','L2'],['G4'],[],['astro_rel']),
-        T('Б4.2','Прецессия перигелия и гравитационное линзирование',['L1'],[],[],['astro_rel']),
-        T('Б4.3','Горизонт событий, координаты Эддингтона–Финкельштейна и Крускала–Секереша',['L1','L2'],['G4'],[],['astro_rel']),
-        T('Б4.4','Вращающееся решение Керра: эргосфера, горизонт, эффект Лензе–Тирринга',['L1','L2'],['G4'],[],['astro_rel']),
+      { id:'B4', dom:'B', title:'Vacuum Solutions & Black Hole Physics', hard:['B3'], soft:[], math:['T03','T10'], topics:[
+        T('B4.1','Schwarzschild geometry and Birkhoff’s theorem',['L1','L2'],['G4'],[],['astro_rel']),
+        T('B4.2','Perihelion precession and gravitational lensing',['L1'],[],[],['astro_rel']),
+        T('B4.3','Event horizon, Eddington–Finkelstein & Kruskal–Szekeres coordinates',['L1','L2'],['G4'],[],['astro_rel']),
+        T('B4.4','Rotating Kerr solution: ergosphere, horizon, Lense–Thirring frame dragging',['L1','L2'],['G4'],[],['astro_rel']),
       ]},
-      { id:'B5', dom:'B', title:'Гравитационные волны и космология', hard:['B3'], soft:['E5','A0'], math:['T05','T10'], topics:[
-        T('Б5.1','Линеаризованные гравитационные волны в TT-калибровке (h_+, h_×)',['L1'],[],[],['astro_rel']),
-        T('Б5.2','Квадрупольная формула Эйнштейна и излучение двойных систем',['L1'],[],[],['astro_rel']),
-        T('Б5.3','Однородная Вселенная: метрика FLRW, уравнения Фридмана',['L1'],[],[],['astro_rel']),
-        T('Б5.4','Современная космология: инфляция, реликтовое излучение (CMB), тёмная материя и ΛCDM',['L1'],[],[],['astro_rel']),
+      { id:'B5', dom:'B', title:'Gravitational Waves & Cosmology', hard:['B3'], soft:['E5','A0'], math:['T05','T10'], topics:[
+        T('B5.1','Linearized gravitational waves in TT gauge (h_+, h_×)',['L1'],[],[],['astro_rel']),
+        T('B5.2','Einstein quadrupole formula and binary inspiral radiation',['L1'],[],[],['astro_rel']),
+        T('B5.3','Homogeneous Universe: FLRW metric and Friedmann equations',['L1'],[],[],['astro_rel']),
+        T('B5.4','Modern cosmology: inflation, CMB anisotropies, dark matter & ΛCDM',['L1'],[],[],['astro_rel']),
       ]},
 
       // G: Relativistic Astrophysics (Core Physics Bridges)
-      { id:'G1', dom:'G', title:'Предел массы Чандрасекара', hard:['A2','M9'], soft:[], math:['T03'], topics:[
-        T('Г1.1','Уравнение состояния релятивистского вырожденного ферми-газа электронов',['L1','L2'],[],[],['astro_rel']),
-        T('Г1.2','Гидростатическое равновесие белых карликов и предел Чандрасекара',['L1','L2'],[],[],['astro_rel']),
+      { id:'G1', dom:'G', title:'Chandrasekhar Mass Limit', hard:['A2','M9'], soft:[], math:['T03'], topics:[
+        T('G1.1','Equation of state of a relativistic degenerate electron Fermi gas',['L1','L2'],[],[],['astro_rel']),
+        T('G1.2','Hydrostatic equilibrium of white dwarfs and Chandrasekhar limit',['L1','L2'],[],[],['astro_rel']),
       ]},
-      { id:'G2', dom:'G', title:'Уравнение TOV (релятивистские звёзды)', hard:['B3','M9','A2'], soft:['G1'], math:['T03','T10'], topics:[
-        T('Г2.1','Релятивистское равновесие сферически симметричной звезды (TOV)',['L1','L2'],[],[],['astro_rel']),
-        T('Г2.2','Предел Оппенгеймера–Волкова, нейтронные звёзды и устойчивость ядер',['L1','L2'],[],[],['astro_rel']),
+      { id:'G2', dom:'G', title:'TOV Equation (Relativistic Stars)', hard:['B3','M9','A2'], soft:['G1'], math:['T03','T10'], topics:[
+        T('G2.1','Relativistic hydrostatic equilibrium of spherical stars (TOV)',['L1','L2'],[],[],['astro_rel']),
+        T('G2.2','Oppenheimer–Volkoff limit, neutron stars and core stability',['L1','L2'],[],[],['astro_rel']),
       ]},
-      { id:'G3', dom:'G', title:'Кинетика в искривлённом пространстве-времени', hard:['B2','A4'], soft:[], math:['T08','T10'], topics:[
-        T('Г3.1','Инвариантный фазовый объём на касательном расслоении ОТО',['L1','L2'],[],[],['astro_rel']),
-        T('Г3.2','Релятивистское уравнение Лиувилля и перенос излучения (МТУ гл. 22)',['L1','L2'],[],[],['astro_rel']),
+      { id:'G3', dom:'G', title:'Kinetics in Curved Spacetime', hard:['B2','A4'], soft:[], math:['T08','T10'], topics:[
+        T('G3.1','Invariant phase-space volume on the GR tangent bundle',['L1','L2'],[],[],['astro_rel']),
+        T('G3.2','Relativistic Liouville equation and radiative transfer (MTW Ch. 22)',['L1','L2'],[],[],['astro_rel']),
       ]},
-      { id:'G4', dom:'G', title:'Термодинамика чёрных дыр', hard:['B4','A1'], soft:['Q13'], math:['T08','T10'], gates:['Полуклассика: B4+A1; полевой вывод: Q13'], topics:[
-        T('Г4.1','Четыре закона механики чёрных дыр и поверхностная гравитация горизонта',['L1','L2'],[],[],['astro_rel']),
-        T('Г4.2','Энтропия Бекенштейна–Хокинга S_BH и полуклассическое излучение Хокинга',['L1','L2'],[],[],['astro_rel','hep_nuc']),
+      { id:'G4', dom:'G', title:'Black Hole Thermodynamics', hard:['B4','A1'], soft:['Q13'], math:['T08','T10'], gates:['Semiclassical: B4+A1; QFT derivation: Q13'], topics:[
+        T('G4.1','Four laws of black hole mechanics and horizon surface gravity',['L1','L2'],[],[],['astro_rel']),
+        T('G4.2','Bekenstein–Hawking entropy S_BH and semiclassical Hawking radiation',['L1','L2'],[],[],['astro_rel','hep_nuc']),
       ]},
 
-      // R: Radioelectronics & Experimental Instrumentation
-      { id:'R0', dom:'R', title:'Основы электрических цепей (вход)', hard:[], soft:[], math:['T01'], topics:[
-        T('R0.1','Ток, напряжение, законы Кирхгофа, RLC, комплексные амплитуды',['L1','L3'],[],['instr']),
+      // R: Radioelectronics, Microwave & Photonics
+      { id:'R0', dom:'R', title:'Electric Circuit Fundamentals (Entry)', hard:[], soft:[], math:['T01'], topics:[
+        T('R0.1','Current, voltage, Kirchhoff’s laws, RLC elements, complex phasors',['L1','L3'],[],['instr']),
       ]},
-      { id:'R1', dom:'R', title:'Классический анализ цепей, Лаплас и колебания', hard:['R0'], soft:['M4'], math:['T02','T03','T11'], topics:[
-        T('Р1.1','Матричные методы анализа цепей (МКТ, МУП), Тевенен–Нортон, взаимность',['L1','L3'],[],['instr']),
-        T('Р1.2','Комплексный импеданс Z(s), передаточная функция H(s), нули и полюса',['L1','L3'],[],['instr']),
-        T('Р1.3','Диаграммы Боде (ЛАЧХ и ЛФЧХ)',['L1','L3'],[],['instr']),
-        T('Р1.4','Переходные процессы в линейных цепях',['L1','L3'],[],['instr']),
-        T('Р1.5','Колебательные контуры и связанные системы (критическая связь kQ = 1)',['L1','L3'],[],['instr']),
-        T('Р1.6','Пассивные фильтры RC/RL/RLC и мостовые цепи',['L1','L3'],[],['instr']),
+      { id:'R1', dom:'R', title:'Classical Circuit Analysis, Laplace & Resonators', hard:['R0'], soft:['M4'], math:['T02','T03','T11'], topics:[
+        T('R1.1','Matrix circuit analysis (mesh/nodal), Thévenin–Norton, reciprocity',['L1','L3'],[],['instr']),
+        T('R1.2','Complex impedance Z(s), transfer function H(s), poles & zeros',['L1','L3'],[],['instr']),
+        T('R1.3','Bode plots (magnitude and phase)',['L1','L3'],[],['instr']),
+        T('R1.4','Transient response in linear circuits',['L1','L3'],[],['instr']),
+        T('R1.5','Resonant tanks and coupled circuits (critical coupling kQ = 1)',['L1','L3'],[],['instr']),
+        T('R1.6','Passive RC/RL/RLC filters and bridge networks',['L1','L3'],[],['instr']),
       ]},
-      { id:'R2', dom:'R', title:'Нелинейные цепи, модуляция и спектры', hard:['R0'], soft:['R1'], math:['T11'], topics:[
-        T('Р2.1','Нелинейные элементы (N-/S-ВАХ), угол отсечки, коэффициенты Берга',['L3'],[],['instr']),
-        T('Р2.2','Выпрямители и сглаживающие фильтры',['L3'],[],['instr']),
-        T('Р2.3','АМ/DSB/SSB, ЧМ/ФМ модуляция и функции Бесселя',['L3'],[],['instr']),
+      { id:'R2', dom:'R', title:'Nonlinear Circuits, Modulation & Spectra', hard:['R0'], soft:['R1'], math:['T11'], topics:[
+        T('R2.1','Nonlinear elements (N-/S-type I–V), conduction angle, Fourier harmonics',['L3'],[],['instr']),
+        T('R2.2','Rectifiers and smoothing filters',['L3'],[],['instr']),
+        T('R2.3','AM/DSB/SSB, FM/PM modulation and Bessel sidebands',['L3'],[],['instr']),
       ]},
-      { id:'R3', dom:'R', title:'Полупроводниковая динамика и ООС', hard:['R0'], soft:['A2','A6','Q5'], math:['T02','T03'], gates:['Р3.1: зонная теория JIT; Р3.2–Р3.6: схемотехника R0/R1'], topics:[
-        T('Р3.1','Физика полупроводников, зонная теория и p-n переход',['L1','L3'],[],['condmat','instr']),
-        T('Р3.2','Биполярный транзистор (BJT, модель Джиаколетто)',['L3'],[],['instr']),
-        T('Р3.3','Полевые транзисторы (JFET, MOSFET, HEMT), эффект Миллера',['L3'],[],['instr']),
-        T('Р3.4','Дифференциальные каскады и токовые зеркала',['L3'],[],['instr']),
-        T('Р3.5','Теория отрицательной обратной связи (формула Блэка)',['L1','L3'],[],['instr']),
-        T('Р3.6','Устойчивость усилителей по Найквисту и Боде',['L1','L3'],[],['instr']),
+      { id:'R3', dom:'R', title:'Semiconductor Dynamics & Negative Feedback', hard:['R0'], soft:['A2','A6','Q5'], math:['T02','T03'], gates:['R3.1: band theory JIT; R3.2–R3.6: circuit fluency R0/R1'], topics:[
+        T('R3.1','Semiconductor physics, band structure and p–n junction',['L1','L3'],[],['condmat','instr']),
+        T('R3.2','Bipolar junction transistor (BJT, hybrid-π model)',['L3'],[],['instr']),
+        T('R3.3','Field-effect transistors (JFET, MOSFET, HEMT), Miller effect',['L3'],[],['instr']),
+        T('R3.4','Differential pairs and current mirrors',['L3'],[],['instr']),
+        T('R3.5','Negative feedback theory (Black’s formula)',['L1','L3'],[],['instr']),
+        T('R3.6','Amplifier stability via Nyquist and Bode criteria',['L1','L3'],[],['instr']),
       ]},
-      { id:'R4', dom:'R', title:'Измерительный тракт и связь с детекторами', hard:['R1'], soft:['R3'], math:['T11'], topics:[
-        T('Р4.1','Реальный операционный усилитель (V_os, I_b, GBP)',['L1','L3'],[],['instr']),
-        T('Р4.2','Базовая схемотехника на ОУ',['L1','L3'],[],['instr']),
-        T('Р4.3','Активные фильтры Саллена–Кея и MFB',['L3'],[],['instr']),
-        T('Р4.4','Трансимпедансные усилители (TIA) для фотодиодов и ФЭУ',['L3'],[],['instr','photonics']),
-        T('Р4.5','Инструментальные (In-Amp) и зарядочувствительные (CSP) предусилители',['L3'],[],['instr'],['hep_nuc']),
-        T('Р4.6','Синхронное детектирование (Lock-in Amplifier, SNR ≪ 1)',['L3'],[],['instr','photonics']),
-        T('Р4.7','Импульсные генераторы и цифровая логика',['L3'],[],['instr']),
-        T('Р4.8','Сопряжение физического сигнала с АЦП/ЦАП, теорема Найквиста',['L3'],[],['instr']),
+      { id:'R4', dom:'R', title:'Measurement Chains & Detector Interfaces', hard:['R1'], soft:['R3'], math:['T11'], topics:[
+        T('R4.1','Real operational amplifiers (V_os, I_b, GBP)',['L1','L3'],[],['instr']),
+        T('R4.2','Core op-amp circuit topologies',['L1','L3'],[],['instr']),
+        T('R4.3','Active filters: Sallen–Key and multiple-feedback (MFB)',['L3'],[],['instr']),
+        T('R4.4','Transimpedance amplifiers (TIA) for photodiodes & PMTs',['L3'],[],['instr','photonics']),
+        T('R4.5','Instrumentation (In-Amp) & charge-sensitive preamplifiers (CSP)',['L3'],[],['instr'],['hep_nuc']),
+        T('R4.6','Lock-in detection (Lock-in Amplifier, SNR ≪ 1)',['L3'],[],['instr','photonics']),
+        T('R4.7','Pulse generators and digital logic',['L3'],[],['instr']),
+        T('R4.8','Interfacing analog signals with ADC/DAC, Nyquist sampling theorem',['L3'],[],['instr']),
       ]},
-      { id:'R5', dom:'R', title:'Фундаментальные шумы и ЭМС', hard:['R1'], soft:['A3','R4'], math:['T08','T11'], gates:['Р5.1: обзорно R0+A0; Р5.2–Р5.5: R1/R4'], topics:[
-        T('Р5.1','Физика шумов: тепловой (Найквист), дробовой (Шоттки), 1/f фликкер-шум',['L1','L3'],[],['instr']),
-        T('Р5.2','Приведённый ко входу шум (RTI) и шумовая полоса B_n',['L3'],[],['instr']),
-        T('Р5.3','Оптимальное шумовое сопротивление R_opt = e_n / i_n',['L3'],[],['instr']),
-        T('Р5.4','Дискретные малошумящие усилители (параллельные транзисторы, каскоды)',['L3'],[],['instr']),
-        T('Р5.5','Помехи, экранирование и топология земли AGND/DGND',['L3'],[],['instr']),
+      { id:'R5', dom:'R', title:'Fundamental Noise & EMC', hard:['R1'], soft:['A3','R4'], math:['T08','T11'], gates:['R5.1: overview with R0+A0; R5.2–R5.5: R1/R4'], topics:[
+        T('R5.1','Physics of noise: thermal (Johnson–Nyquist), shot (Schottky), 1/f flicker',['L1','L3'],[],['instr']),
+        T('R5.2','Input-referred noise (RTI) and noise-equivalent bandwidth B_n',['L3'],[],['instr']),
+        T('R5.3','Optimal source impedance R_opt = e_n / i_n',['L3'],[],['instr']),
+        T('R5.4','Discrete low-noise amplifiers (parallel transistors, cascodes)',['L3'],[],['instr']),
+        T('R5.5','Interference, shielding, and AGND/DGND grounding topology',['L3'],[],['instr']),
       ]},
-      { id:'R6', dom:'R', title:'СВЧ-радиофизика и направляющие системы (Позар)', hard:['R0'], soft:['E0','R1','E5'], math:['T05','T11'], gates:['Р6.1–Р6.5 (СВЧ): E0 + волны и краевые задачи E5'], topics:[
-        T('Р6.1','Телеграфные уравнения, волноводы TE_10 и микрополосковые линии',['L1','L3'],[],['instr']),
-        T('Р6.2','Согласование импедансов и диаграмма Смита',['L3'],[],['instr']),
-        T('Р6.3','S-параметры, ABCD, делитель Уилкинсона, ответвители, циркуляторы',['L3'],[],['instr']),
-        T('Р6.4','СВЧ-шумы (формула Фрииса), IP3, LNA и фазовый шум Лисона',['L3'],[],['instr']),
-        T('Р6.5','СВЧ-резонаторы: коаксиальные, объёмные, DRO и добротности Q_0, Q_ext, Q_L',['L3'],[],['instr']),
+      { id:'R6', dom:'R', title:'Microwave Engineering & Guided Systems (Pozar)', hard:['R0'], soft:['E0','R1','E5'], math:['T05','T11'], gates:['R6.1–R6.5 (MW): E0 + waves & boundary value problems E5'], topics:[
+        T('R6.1','Telegrapher’s equations, TE_10 waveguides and microstrip lines',['L1','L3'],[],['instr']),
+        T('R6.2','Impedance matching and the Smith chart',['L3'],[],['instr']),
+        T('R6.3','S-parameters, ABCD matrices, Wilkinson divider, couplers, circulators',['L3'],[],['instr']),
+        T('R6.4','Microwave noise (Friis formula), IP3, LNA design & Leeson phase noise',['L3'],[],['instr']),
+        T('R6.5','Microwave resonators: coaxial, cavity, DRO & quality factors Q_0, Q_ext, Q_L',['L3'],[],['instr']),
       ]},
-      { id:'R7', dom:'R', title:'Лазерная, нелинейная и квантовая оптика (Ярив)', hard:['E5'], soft:['R6','E7','Q3','Q6','Q8'], math:['T05','T11'], gates:['Р7.1–Р7.3: E5+E7; Р7.4–Р7.5: Q3, Q6, Q8'], topics:[
-        T('Р7.1','Резонаторы Фабри–Перо, гауссовы пучки (ABCD) и моды Эрмита–Гаусса',['L1','L3'],[],['photonics','instr']),
-        T('Р7.2','Нелинейная оптика: χ⁽²⁾/χ⁽³⁾, генерация гармоник, солитоны и SPDC',['L1','L2','L3'],['Q3','Q6'],['photonics']),
-        T('Р7.3','Электрооптический эффект (Поккельс/Керр), акустооптика Брэгга, модуляторы',['L3'],[],['photonics','instr']),
-        T('Р7.4','Матрица плотности лазера, насыщение усиления, Q-switch, Mode-locking',['L1','L3'],[],['photonics']),
-        T('Р7.5','Ширина линии Шавлова–Таунса, гетеродинирование, сжатый свет (SQL)',['L3'],[],['photonics']),
+      { id:'R7', dom:'R', title:'Laser, Nonlinear & Quantum Optics (Yariv)', hard:['E5'], soft:['R6','E7','Q3','Q6','Q8'], math:['T05','T11'], gates:['R7.1–R7.3: E5+E7; R7.4–R7.5: Q3, Q6, Q8'], topics:[
+        T('R7.1','Fabry–Pérot resonators, Gaussian beams (ABCD) and Hermite–Gauss modes',['L1','L3'],[],['photonics','instr']),
+        T('R7.2','Nonlinear optics: χ⁽²⁾/χ⁽³⁾, harmonic generation, solitons & SPDC',['L1','L2','L3'],['Q3','Q6'],['photonics']),
+        T('R7.3','Electro-optic effect (Pockels/Kerr), Bragg acousto-optics, modulators',['L3'],[],['photonics','instr']),
+        T('R7.4','Laser density matrix, gain saturation, Q-switching & mode-locking',['L1','L3'],[],['photonics']),
+        T('R7.5','Schawlow–Townes linewidth, heterodyne detection, squeezed light (SQL)',['L3'],[],['photonics']),
       ]},
 
       // C: Chemistry Overlay (deferred companion layer C0–C12, 50 topics)
-      { id:'C0', dom:'C', title:'Химическая грамотность (вход)', hard:[], soft:['A0'], math:['T01'], topics:[
-        T('Х0.1','Стехиометрия, моль, степени окисления, классы неорг. и орг. веществ',['L1'],['C1','C3','C11']),
-        T('Х0.2','Термохимия (закон Гесса) и балансы кислотно-основных / ОВР-реакций',['L1','L2'],['C3','C5']),
+      { id:'C0', dom:'C', title:'Chemical Literacy (Entry)', hard:[], soft:['A0'], math:['T01'], topics:[
+        T('C0.1','Stoichiometry, mole concept, oxidation states, inorganic/organic classes',['L1'],['C1','C3','C11']),
+        T('C0.2','Thermochemistry (Hess’s law) and acid-base / redox balances',['L1','L2'],['C3','C5']),
       ]},
-      { id:'C1', dom:'C', title:'Электронное строение, периодичность и связь', hard:['C0'], soft:['Q5','Q9','E4'], math:['T02','T09'], topics:[
-        T('Х1.1','Многоэлектронные атомы, экранирование, периодический закон',['L1','L2'],['C7','C12']),
-        T('Х1.2','Типы связей: ковалентная, ионная, металлическая, водородная, ван-дер-Ваальс',['L1','L2'],['C7','C8','C9','C10']),
-        T('Х1.3','Метод ЛКАО-МО, порядок связи, гибридизация и VSEPR',['L1','L2'],['C2','C8','C9']),
-        T('Х1.4','Электроотрицательность, полярность и основы поля лигандов',['L1','L2'],['C7','C9'],['catalysis_eng']),
+      { id:'C1', dom:'C', title:'Electronic Structure, Periodicity & Bonding', hard:['C0'], soft:['Q5','Q9','E4'], math:['T02','T09'], topics:[
+        T('C1.1','Multi-electron atoms, screening, periodic trends',['L1','L2'],['C7','C12']),
+        T('C1.2','Bond types: covalent, ionic, metallic, hydrogen, van der Waals',['L1','L2'],['C7','C8','C9','C10']),
+        T('C1.3','LCAO-MO method, bond order, hybridization and VSEPR',['L1','L2'],['C2','C8','C9']),
+        T('C1.4','Electronegativity, polarity and basics of ligand field theory',['L1','L2'],['C7','C9'],['catalysis_eng']),
       ]},
-      { id:'C2', dom:'C', title:'Квантовая химия и молекулярная симметрия', hard:['C1','Q7','Q9'], soft:['Q5','Q10'], math:['T02','T05','T09','T12'], topics:[
-        T('Х2.1','Приближение Борна–Оппенгеймера, ППЭ и конические пересечения',['L1','L2'],['C4','C6'],['geo_astro_chem']),
-        T('Х2.2','Точечные группы симметрии молекул, таблицы характеров, правила отбора',['L1','L2'],['C6','C7','C8']),
-        T('Х2.3','Уравнения Хартри–Фока–Рутана, базисы STO/GTO, SCF',['L1','L3'],['C9'],['pharma']),
-        T('Х2.4','Электронная корреляция (CI, MP2, CCSD) и DFT (Кон–Шэм)',['L1','L2','L3'],['C7','C9'],['pharma','energy','catalysis_eng']),
+      { id:'C2', dom:'C', title:'Quantum Chemistry & Molecular Symmetry', hard:['C1','Q7','Q9'], soft:['Q5','Q10'], math:['T02','T05','T09','T12'], topics:[
+        T('C2.1','Born–Oppenheimer approximation, PES and conical intersections',['L1','L2'],['C4','C6'],['geo_astro_chem']),
+        T('C2.2','Molecular point groups, character tables, selection rules',['L1','L2'],['C6','C7','C8']),
+        T('C2.3','Hartree–Fock–Roothaan equations, STO/GTO basis sets, SCF',['L1','L3'],['C9'],['pharma']),
+        T('C2.4','Electron correlation (CI, MP2, CCSD) and DFT (Kohn–Sham)',['L1','L2','L3'],['C7','C9'],['pharma','energy','catalysis_eng']),
       ]},
-      { id:'C3', dom:'C', title:'Хим. термодинамика, фазы и растворы', hard:['C0','A0'], soft:['A1','E4','E8'], math:['T01','T08'], topics:[
-        T('Х3.1','Химпотенциал μ_i, ΔG, активность, фугитивность и изотерма Вант-Гоффа',['L1','L2'],['C4','C5','C10'],['catalysis_eng']),
-        T('Х3.2','Кислотно-основные равновесия (Брёнстед, Льюис, pKa, буферы)',['L1','L2'],['C7','C10','C11'],['pharma']),
-        T('Х3.3','Правило фаз Гиббса и многокомпонентные фазовые диаграммы',['L1','L2','L3'],['C9'],['geo_astro_chem','catalysis_eng']),
-        T('Х3.4','Растворы электролитов, ионная сила и теория Дебая–Хюккеля',['L1','L2'],['C5','C10','C11'],['energy']),
+      { id:'C3', dom:'C', title:'Chemical Thermodynamics, Phases & Solutions', hard:['C0','A0'], soft:['A1','E4','E8'], math:['T01','T08'], topics:[
+        T('C3.1','Chemical potential μ_i, ΔG, activity, fugacity & van ’t Hoff isotherm',['L1','L2'],['C4','C5','C10'],['catalysis_eng']),
+        T('C3.2','Acid-base equilibria (Brønsted, Lewis, pKa, buffers)',['L1','L2'],['C7','C10','C11'],['pharma']),
+        T('C3.3','Gibbs phase rule and multicomponent phase diagrams',['L1','L2','L3'],['C9'],['geo_astro_chem','catalysis_eng']),
+        T('C3.4','Electrolyte solutions, ionic strength & Debye–Hückel theory',['L1','L2'],['C5','C10','C11'],['energy']),
       ]},
-      { id:'C4', dom:'C', title:'Химическая кинетика, динамика и катализ', hard:['C3'], soft:['A4','Q2','Q8'], math:['T03','T08','T12'], topics:[
-        T('Х4.1','Формальная кинетика, порядки, квазистационарность Боденштейна',['L1','L2'],['C8','C10','C12'],['catalysis_eng']),
-        T('Х4.2','Теория столкновений, переходного состояния Эйринга, изотопный эффект',['L1','L2'],['C8','C12'],['catalysis_eng']),
-        T('Х4.3','Цепные, фотохимические (Яблонский, Маркус) и туннельные реакции',['L1','L2','L3'],['C10','C12'],['geo_astro_chem','energy']),
-        T('Х4.4','Гомогенный/гетерогенный катализ и колебания Белоусова–Жаботинского',['L1','L2','L3'],['C5','C7','C10'],['catalysis_eng']),
+      { id:'C4', dom:'C', title:'Chemical Kinetics, Dynamics & Catalysis', hard:['C3'], soft:['A4','Q2','Q8'], math:['T03','T08','T12'], topics:[
+        T('C4.1','Formal kinetics, reaction orders, Bodenstein steady-state approximation',['L1','L2'],['C8','C10','C12'],['catalysis_eng']),
+        T('C4.2','Collision theory, Eyring transition-state theory, kinetic isotope effect',['L1','L2'],['C8','C12'],['catalysis_eng']),
+        T('C4.3','Chain, photochemical (Jablonski, Marcus) & tunneling reactions',['L1','L2','L3'],['C10','C12'],['geo_astro_chem','energy']),
+        T('C4.4','Homogeneous/heterogeneous catalysis & Belousov–Zhabotinsky oscillations',['L1','L2','L3'],['C5','C7','C10'],['catalysis_eng']),
       ]},
-      { id:'C5', dom:'C', title:'Электрохимия, поверхность и коллоиды', hard:['C3'], soft:['E4','A3','M9'], math:['T04','T05','T08'], topics:[
-        T('Х5.1','Уравнение Нернста, стандартные потенциалы и диаграммы Пурбе',['L1','L2','L3'],['C7','C11'],['energy','geo_astro_chem']),
-        T('Х5.2','Двойной электрический слой (Гуи–Чепмен–Штерн) и ζ-потенциал',['L1','L2','L3'],['C10'],['energy']),
-        T('Х5.3','Кинетика электродов (Батлер–Фольмер, Тафель), диффузия, импеданс',['L1','L3'],[],['energy','catalysis_eng']),
-        T('Х5.4','Поверхностное натяжение, адсорбция (Ленгмюр, БЭТ), ПАВ и ДЛФО',['L1','L2','L3'],['C9','C10'],['pharma','catalysis_eng']),
+      { id:'C5', dom:'C', title:'Electrochemistry, Surfaces & Colloids', hard:['C3'], soft:['E4','A3','M9'], math:['T04','T05','T08'], topics:[
+        T('C5.1','Nernst equation, standard potentials and Pourbaix diagrams',['L1','L2','L3'],['C7','C11'],['energy','geo_astro_chem']),
+        T('C5.2','Electrical double layer (Gouy–Chapman–Stern) and ζ-potential',['L1','L2','L3'],['C10'],['energy']),
+        T('C5.3','Electrode kinetics (Butler–Volmer, Tafel), diffusion, EIS impedance',['L1','L3'],[],['energy','catalysis_eng']),
+        T('C5.4','Surface tension, adsorption (Langmuir, BET), surfactants & DLVO theory',['L1','L2','L3'],['C9','C10'],['pharma','catalysis_eng']),
       ]},
-      { id:'C6', dom:'C', title:'Молекулярная спектроскопия и структура', hard:['C1'], soft:['Q4','Q8','E5','M4','R4'], math:['T02','T09','T11'], topics:[
-        T('Х6.1','Вращательная (МВ) и колебательная (ИК, Раман) спектроскопия',['L1','L2'],['C8','C9','C11'],['geo_astro_chem']),
-        T('Х6.2','Электронная спектроскопия (УФ-Вид, Франк–Кондон, флуоресценция)',['L1','L2'],['C7','C10','C11'],['pharma']),
-        T('Х6.3','Магнитный резонанс: ЯМР (хим. сдвиг, 2D-ЯМР) и ЭПР',['L1','L2','L3'],['C8','C10','C11'],['pharma']),
-        T('Х6.4','Рентгеноструктурный анализ (дифракция Брэгга) и масс-спектрометрия',['L1','L2','L3'],['C7','C8','C9','C11'],['pharma']),
+      { id:'C6', dom:'C', title:'Molecular Spectroscopy & Structure', hard:['C1'], soft:['Q4','Q8','E5','M4','R4'], math:['T02','T09','T11'], topics:[
+        T('C6.1','Rotational (MW) and vibrational (IR, Raman) spectroscopy',['L1','L2'],['C8','C9','C11'],['geo_astro_chem']),
+        T('C6.2','Electronic spectroscopy (UV-Vis, Franck–Condon, fluorescence)',['L1','L2'],['C7','C10','C11'],['pharma']),
+        T('C6.3','Magnetic resonance: NMR (chemical shift, 2D-NMR) and EPR',['L1','L2','L3'],['C8','C10','C11'],['pharma']),
+        T('C6.4','X-ray crystallography (Bragg diffraction) and mass spectrometry',['L1','L2','L3'],['C7','C8','C9','C11'],['pharma']),
       ]},
-      { id:'C7', dom:'C', title:'Неорганическая и координационная химия', hard:['C1','C3'], soft:['C2','Q10'], math:['T09'], topics:[
-        T('Х7.1','Систематика s- и p-элементов, кластеры, гипервалентные соединения',['L1'],['C9'],['geo_astro_chem']),
-        T('Х7.2','Координационные комплексы d/f-металлов, CFT/LFT, магнетизм',['L1','L2'],['C6','C10','C12'],['catalysis_eng']),
-        T('Х7.3','Эффект Яна–Теллера, лабильность и механизмы замещения лигандов',['L1','L2'],['C4','C9']),
-        T('Х7.4','Металлоорганика (правило 18 e⁻) и гомогенные каталитические циклы',['L1','L2','L3'],['C8'],['catalysis_eng','pharma']),
+      { id:'C7', dom:'C', title:'Inorganic & Coordination Chemistry', hard:['C1','C3'], soft:['C2','Q10'], math:['T09'], topics:[
+        T('C7.1','s- and p-block systematics, clusters, hypervalent compounds',['L1'],['C9'],['geo_astro_chem']),
+        T('C7.2','d/f-metal coordination complexes, CFT/LFT, molecular magnetism',['L1','L2'],['C6','C10','C12'],['catalysis_eng']),
+        T('C7.3','Jahn–Teller effect, lability and ligand substitution mechanisms',['L1','L2'],['C4','C9']),
+        T('C7.4','Organometallics (18-electron rule) and homogeneous catalytic cycles',['L1','L2','L3'],['C8'],['catalysis_eng','pharma']),
       ]},
-      { id:'C8', dom:'C', title:'Органическая химия: механизмы и синтез', hard:['C1','C4'], soft:['C2','C6'], math:['T09'], topics:[
-        T('Х8.1','Сопряжение, резонанс, ароматичность Хюккеля (4n+2), индукция/мезомерия',['L1','L2'],['C9','C10'],['pharma']),
-        T('Х8.2','Стереохимия: хиральность, энантиомеры/диастереомеры, конформации',['L1','L2','L3'],['C10'],['pharma']),
-        T('Х8.3','Механизмы: S_N1/S_N2, E1/E2, карбонилы, радикальное и Ar-замещение',['L1','L2','L3'],['C10'],['pharma','catalysis_eng']),
-        T('Х8.4','Перициклические реакции (Вудворд–Хоффман) и логика ретросинтеза',['L1','L3'],[],['pharma']),
+      { id:'C8', dom:'C', title:'Organic Chemistry: Mechanisms & Synthesis', hard:['C1','C4'], soft:['C2','C6'], math:['T09'], topics:[
+        T('C8.1','Conjugation, resonance, Hückel aromaticity (4n+2), inductive/mesomeric effects',['L1','L2'],['C9','C10'],['pharma']),
+        T('C8.2','Stereochemistry: chirality, enantiomers/diastereomers, conformations',['L1','L2','L3'],['C10'],['pharma']),
+        T('C8.3','Mechanisms: S_N1/S_N2, E1/E2, carbonyls, radical & aromatic substitution',['L1','L2','L3'],['C10'],['pharma','catalysis_eng']),
+        T('C8.4','Pericyclic reactions (Woodward–Hoffmann) and retrosynthetic logic',['L1','L3'],[],['pharma']),
       ]},
-      { id:'C9', dom:'C', title:'Химия твёрдого тела, полимеры и материалы', hard:['C1','C3'], soft:['A2','A3','A6','M8','R3'], math:['T02','T08','T09'], topics:[
-        T('Х9.1','Кристаллохимия, упаковки, пространственные группы, дефекты Крёгера–Винка',['L1','L2','L3'],['C5'],['energy','geo_astro_chem']),
-        T('Х9.2','Орбитальная зонная теория (Хоффман), полупроводники, оксиды, ВТСП',['L1','L2','L3'],['C7'],['energy']),
-        T('Х9.3','Полимеры: полимеризация, ММР, статистика гауссовых клубков, стеклование',['L1','L2','L3'],['C10'],['catalysis_eng','pharma']),
-        T('Х9.4','Наноматериалы, квантовые точки, MOF-каркасы и композиты',['L3'],[],['energy','catalysis_eng','pharma']),
+      { id:'C9', dom:'C', title:'Solid-State Chemistry, Polymers & Materials', hard:['C1','C3'], soft:['A2','A3','A6','M8','R3'], math:['T02','T08','T09'], topics:[
+        T('C9.1','Crystal chemistry, packings, space groups, Kröger–Vink point defects',['L1','L2','L3'],['C5'],['energy','geo_astro_chem']),
+        T('C9.2','Orbital band theory (Hoffmann), semiconductors, oxides, high-T_c superconductors',['L1','L2','L3'],['C7'],['energy']),
+        T('C9.3','Polymers: polymerization, MWD, Gaussian chain statistics, glass transition',['L1','L2','L3'],['C10'],['catalysis_eng','pharma']),
+        T('C9.4','Nanomaterials, quantum dots, MOF frameworks and composites',['L3'],[],['energy','catalysis_eng','pharma']),
       ]},
-      { id:'C10', dom:'C', title:'Биохимия и супрамолекулярная химия', hard:['C3','C4','C8'], soft:['C5','A1','A4'], math:['T03','T08'], topics:[
-        T('Х10.1','Супрамолекулярная химия: «гость–хозяин» и нековалентная самосборка',['L1','L3'],[],['pharma']),
-        T('Х10.2','Структура и термодинамика фолдинга белков, ДНК/РНК и мембран',['L1','L2','L3'],[],['pharma']),
-        T('Х10.3','Ферментативный катализ, Михаэлис–Ментен, аллостерия и ингибирование',['L1','L3'],[],['pharma']),
-        T('Х10.4','Биоэнергетика: АТФ, хемиосмос Митчелла и метаболические сети',['L1','L3'],[],['pharma','energy']),
+      { id:'C10', dom:'C', title:'Biochemistry & Supramolecular Chemistry', hard:['C3','C4','C8'], soft:['C5','A1','A4'], math:['T03','T08'], topics:[
+        T('C10.1','Supramolecular chemistry: host–guest recognition & noncovalent self-assembly',['L1','L3'],[],['pharma']),
+        T('C10.2','Structure & thermodynamics of protein folding, DNA/RNA and membranes',['L1','L2','L3'],[],['pharma']),
+        T('C10.3','Enzyme catalysis, Michaelis–Menten, allostery and inhibition',['L1','L3'],[],['pharma']),
+        T('C10.4','Bioenergetics: ATP, Mitchell chemiosmosis and metabolic networks',['L1','L3'],[],['pharma','energy']),
       ]},
-      { id:'C11', dom:'C', title:'Аналитическая химия, разделение и хемометрика', hard:['C3','C6'], soft:['R4','R5'], math:['T02','T08','T11'], topics:[
-        T('Х11.1','Титриметрия, гравиметрия, комплексонометрия и метрология погрешностей',['L1','L3'],[],['pharma','catalysis_eng']),
-        T('Х11.2','Разделение: экстракция, ГХ и ВЭЖХ хроматография (ван Деемтер)',['L1','L2','L3'],['C12'],['pharma','catalysis_eng']),
-        T('Х11.3','Электроаналитика (вольтамперометрия), электрофорез и биосенсоры',['L3'],[],['pharma','energy']),
-        T('Х11.4','Хемометрика: многомерная калибровка (PCA/PLS), SNR и предел LOD',['L2','L3'],[],['pharma','catalysis_eng']),
+      { id:'C11', dom:'C', title:'Analytical Chemistry, Separations & Chemometrics', hard:['C3','C6'], soft:['R4','R5'], math:['T02','T08','T11'], topics:[
+        T('C11.1','Titrimetry, gravimetry, complexometry and error metrology',['L1','L3'],[],['pharma','catalysis_eng']),
+        T('C11.2','Separations: extraction, GC & HPLC chromatography (van Deemter)',['L1','L2','L3'],['C12'],['pharma','catalysis_eng']),
+        T('C11.3','Electroanalysis (voltammetry), electrophoresis and biosensors',['L3'],[],['pharma','energy']),
+        T('C11.4','Chemometrics: multivariate calibration (PCA/PLS), SNR and limit of detection (LOD)',['L2','L3'],[],['pharma','catalysis_eng']),
       ]},
-      { id:'C12', dom:'C', title:'Радиохимия и ядерная химия [мост с Q15]', hard:['C1','C4','Q15'], soft:['C7','C11','Q12'], math:['T03','T08'], topics:[
-        T('Х12.1','Кинетика радиоактивных рядов (Бейтман), вековое равновесие, датирование',['L1','L2','L3'],[],['geo_astro_chem','rad_med']),
-        T('Х12.2','Химия горячих атомов (Сцилард–Чалмерс) и разделение изотопов',['L1','L3'],[],['rad_med','catalysis_eng']),
-        T('Х12.3','Актиноиды и трансурановые (релятивистские 5f/6d эффекты — мост с Q12)',['L1','L2','L3'],[],['rad_med']),
-        T('Х12.4','Радиационная химия (радиолиз воды), радиофармацевтика и ЯТЦ',['L1','L3'],[],['rad_med','energy']),
+      { id:'C12', dom:'C', title:'Radiochemistry & Nuclear Chemistry [bridge to Q15]', hard:['C1','C4','Q15'], soft:['C7','C11','Q12'], math:['T03','T08'], topics:[
+        T('C12.1','Radioactive decay chains (Bateman), secular equilibrium, radiometric dating',['L1','L2','L3'],[],['geo_astro_chem','rad_med']),
+        T('C12.2','Hot-atom chemistry (Szilard–Chalmers) and isotope separation',['L1','L3'],[],['rad_med','catalysis_eng']),
+        T('C12.3','Actinides & transuranics (relativistic 5f/6d effects — bridge to Q12)',['L1','L2','L3'],[],['rad_med']),
+        T('C12.4','Radiation chemistry (water radiolysis), radiopharmaceuticals & nuclear fuel cycle',['L1','L3'],[],['rad_med','energy']),
       ]},
     ];
 
@@ -891,7 +891,7 @@
       return visited;
     }
 
-    const STORAGE_KEY = 'phys_map_checkpoints_v23';
+    const STORAGE_KEY = 'phys_map_en_checkpoints_v26';
     let checkedTopics = {};
     try { checkedTopics = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
     function toggleTopic(key) {
@@ -1092,9 +1092,9 @@
               <div class="flex items-center justify-between gap-1">
                 <span class="font-mono text-xs font-semibold" style="color:${dom.color}">${m.id}</span>
                 <div class="flex items-center gap-0.5 font-mono text-xs">
-                  ${m.tiers.includes('L1') ? `<span title="L1 Ядро области" class="w-1.5 h-1.5 rounded-full bg-[var(--success)] inline-block"></span>` : ''}
-                  ${m.tiers.includes('L2') ? `<span title="L2 Междоменный мост" class="w-1.5 h-1.5 rounded-full bg-[var(--warning)] inline-block"></span>` : ''}
-                  ${m.tiers.includes('L3') ? `<span title="L3 Смежные науки" class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] inline-block"></span>` : ''}
+                  ${m.tiers.includes('L1') ? `<span title="L1 Domain core" class="w-1.5 h-1.5 rounded-full bg-[var(--success)] inline-block"></span>` : ''}
+                  ${m.tiers.includes('L2') ? `<span title="L2 Cross-domain bridge" class="w-1.5 h-1.5 rounded-full bg-[var(--warning)] inline-block"></span>` : ''}
+                  ${m.tiers.includes('L3') ? `<span title="L3 Adjacent sciences" class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] inline-block"></span>` : ''}
                   ${doneCount > 0 ? `<span class="ml-1 text-[var(--success)]">${doneCount}/${m.topics.length}</span>` : ''}
                 </div>
               </div>
@@ -1116,12 +1116,12 @@
             <div class="space-y-1.5">${cards}</div>
             <details class="math-app domain-math-toggle rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)]/60 p-2 text-xs text-[var(--muted-foreground)] opacity-75 hover:opacity-100 transition">
               <summary class="cursor-pointer select-none flex items-center justify-between gap-1 hover:text-[var(--foreground)]">
-                <span class="truncate"><span class="chev mr-1">▸</span>Мат. приложение</span>
-                <span class="font-mono text-[11px] opacity-80">Арфкен</span>
+                <span class="truncate"><span class="chev mr-1">▸</span>Math appendix</span>
+                <span class="font-mono text-[11px] opacity-80">Arfken</span>
               </summary>
               <div class="pt-2 mt-1.5 border-t border-dashed border-[var(--border)] space-y-1.5 leading-snug">
-                <div><b class="text-[var(--foreground)]">7-е изд.:</b> ${da.a7}</div>
-                <div><b class="text-[var(--foreground)]">6-е изд.:</b> ${da.a6}</div>
+                <div><b class="text-[var(--foreground)]">7th ed.:</b> ${da.a7}</div>
+                <div><b class="text-[var(--foreground)]">6th ed.:</b> ${da.a6}</div>
                 <div class="text-[var(--muted-foreground)]">${da.note}</div>
               </div>
             </details>
@@ -1242,7 +1242,7 @@
       bar.innerHTML = MATH_TOOLS.map(t => {
         const active = state.activeMath === t.id;
         const needed = selMath.has(t.id);
-        return `<button data-math="${t.id}" title="${t.title} — Арфкен 7 изд.: ${t.a7}"
+        return `<button data-math="${t.id}" title="${t.title} — Arfken 7th ed.: ${t.a7}"
           class="px-2 py-1 rounded-md border text-xs font-mono cursor-pointer transition ${
             active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
             : needed ? 'bg-[var(--card)] text-[var(--foreground)] border-[var(--success)] font-semibold'
@@ -1252,12 +1252,12 @@
 
       if (state.activeMath) {
         const t = toolById[state.activeMath];
-        hint.textContent = `активен: ${t.id}`;
+        hint.textContent = `active: ${t.id}`;
         readout.classList.remove('hidden');
         readout.innerHTML = `<div><b class="text-[var(--foreground)]">${t.id} · ${t.title}</b> — ${t.scope}</div>
-          <div class="pt-1"><b>Арфкен 7-е изд.:</b> ${t.a7} &nbsp;|&nbsp; <b>6-е изд.:</b> ${t.a6}</div>`;
+          <div class="pt-1"><b>Arfken 7th ed.:</b> ${t.a7} &nbsp;|&nbsp; <b>6th ed.:</b> ${t.a6}</div>`;
       } else {
-        hint.textContent = selMath.size ? `нужно: ${[...selMath].sort().join(', ')}` : 'свёрнуто';
+        hint.textContent = selMath.size ? `needed: ${[...selMath].sort().join(', ')}` : 'collapsed';
         readout.classList.add('hidden');
       }
 
@@ -1287,12 +1287,12 @@
           <div class="space-y-1.5">
             <span class="text-xs px-2 py-0.5 rounded bg-[var(--background)] border ${
               isCore ? 'border-[var(--success)] text-[var(--success)]' : 'border-[var(--primary)] text-[var(--primary)]'
-            }">${isCore ? 'Срез основной физики' : 'Смежная область (Ур. 3)'}</span>
+            }">${isCore ? 'Core Physics Track' : 'Adjacent Science (Tier L3)'}</span>
             <h3 class="text-sm font-semibold pt-1">${info.name}</h3>
             <p class="text-[var(--muted-foreground)] leading-relaxed">${info.desc}</p>
           </div>
           <div class="border-t border-[var(--border)] pt-2 space-y-1.5">
-            <div class="font-medium">Опорные модули (${info.targets.length}) и полный min DAG (${closure.length}):</div>
+            <div class="font-medium">Anchor modules (${info.targets.length}) & full min DAG (${closure.length}):</div>
             <div class="flex flex-wrap gap-1">
               ${closure.map(id => `<button data-jump="${id}" class="px-1.5 py-0.5 rounded border font-mono cursor-pointer ${
                 info.targets.includes(id) ? 'border-[var(--primary)] bg-[var(--background)] font-semibold' : 'border-[var(--border)] text-[var(--muted-foreground)]'
@@ -1300,7 +1300,7 @@
             </div>
           </div>
           <div class="border-t border-[var(--border)] pt-2 space-y-1.5">
-            <div class="font-medium">Точные темы-чекпойнты, входящие сюда (${matchingTopics.length}):</div>
+            <div class="font-medium">Exact checkpoint topics included (${matchingTopics.length}):</div>
             <div class="space-y-1 max-h-[380px] overflow-y-auto pr-1">
               ${matchingTopics.map(({mod, topic}) => `
                 <div class="p-1.5 rounded bg-[var(--background)] border border-[var(--border)] space-y-1">
@@ -1322,15 +1322,15 @@
       if (!m) {
         box.innerHTML = `
           <div class="space-y-2">
-            <h3 class="text-sm font-semibold">Инспектор модуля и тем</h3>
+            <h3 class="text-sm font-semibold">Module & Topic Inspector</h3>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              Кликни по любому модулю, чтобы увидеть паспорт каждой его темы: какие уровни (L1 / L2 / L3) она покрывает, в какие разделы основной физики служит мостом и какие смежные науки на неё опираются.
+              Click any module to inspect each topic’s passport: which tiers (L1 / L2 / L3) it covers, which core physics domains it bridges to, and which adjacent sciences depend on it.
             </p>
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="font-medium">Три уровня для каждой темы:</div>
-              <div>${tierBadge('L1')} <span class="text-[var(--muted-foreground)]">Ядро области внутри основной физики</span></div>
-              <div>${tierBadge('L2')} <span class="text-[var(--muted-foreground)]">Междоменный мост в другие разделы физики</span></div>
-              <div>${tierBadge('L3')} <span class="text-[var(--muted-foreground)]">Вход в смежные науки (квант. химия, биофизика…)</span></div>
+              <div class="font-medium">Three tiers for every topic:</div>
+              <div>${tierBadge('L1')} <span class="text-[var(--muted-foreground)]">Domain core within core physics</span></div>
+              <div>${tierBadge('L2')} <span class="text-[var(--muted-foreground)]">Cross-domain bridge to other physics fields</span></div>
+              <div>${tierBadge('L3')} <span class="text-[var(--muted-foreground)]">Gateway to adjacent sciences (quantum chemistry, biophysics…)</span></div>
             </div>
           </div>
         `;
@@ -1350,7 +1350,7 @@
             <span class="font-mono font-semibold text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]" style="color:${dom.color}">${m.id} · ${dom.short}</span>
             <button id="togglePathBtn" class="px-2 py-1 rounded border text-xs cursor-pointer ${
               state.pathMode ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
-            }">${state.pathMode ? '✓ min DAG' : 'Показать min DAG'}</button>
+            }">${state.pathMode ? '✓ min DAG' : 'Show min DAG'}</button>
           </div>
           <h3 class="text-sm font-semibold leading-snug">${m.title}</h3>
           <div class="flex flex-wrap gap-1 pt-0.5">${m.tiers.map(tierBadge).join('')}</div>
@@ -1359,12 +1359,12 @@
         <!-- Per-topic detailed breakdown -->
         <div class="border-t border-[var(--border)] pt-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-medium">Темы-чекпойнты (${filteredTopics.length}/${m.topics.length})</span>
+            <span class="font-medium">Checkpoint topics (${filteredTopics.length}/${m.topics.length})</span>
             <div class="flex gap-1">
               ${['all','L1','L2','L3'].map(tf => `
                 <button data-it="${tf}" class="px-1.5 py-0.5 rounded border text-xs font-mono cursor-pointer ${
                   state.inspectorTier === tf ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'border-[var(--border)] text-[var(--muted-foreground)]'
-                }">${tf === 'all' ? 'Все' : tf}</button>
+                }">${tf === 'all' ? 'All' : tf}</button>
               `).join('')}
             </div>
           </div>
@@ -1398,28 +1398,28 @@
         <!-- Prerequisites & Bridges -->
         <div class="border-t border-[var(--border)] pt-2.5 space-y-2">
           <div>
-            <div class="font-medium mb-1">Жёсткие пререквизиты (hard):</div>
+            <div class="font-medium mb-1">Hard prerequisites:</div>
             <div class="flex flex-wrap gap-1">
-              ${m.hard.length ? m.hard.map(id => `<button data-jump="${id}" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--success)] font-mono cursor-pointer">${id}</button>`).join('') : '<span class="text-[var(--muted-foreground)]">Точка входа</span>'}
+              ${m.hard.length ? m.hard.map(id => `<button data-jump="${id}" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--success)] font-mono cursor-pointer">${id}</button>`).join('') : '<span class="text-[var(--muted-foreground)]">Entry point</span>'}
             </div>
           </div>
           <div>
-            <div class="font-medium mb-1">Мягкие связи / желательно (soft):</div>
+            <div class="font-medium mb-1">Soft links / recommended:</div>
             <div class="flex flex-wrap gap-1">
-              ${m.soft.length ? m.soft.map(id => `<button data-jump="${id}" class="px-2 py-0.5 rounded bg-[var(--background)] border border-dashed border-[var(--border)] font-mono cursor-pointer">${id}</button>`).join('') : '<span class="text-[var(--muted-foreground)]">Нет</span>'}
+              ${m.soft.length ? m.soft.map(id => `<button data-jump="${id}" class="px-2 py-0.5 rounded bg-[var(--background)] border border-dashed border-[var(--border)] font-mono cursor-pointer">${id}</button>`).join('') : '<span class="text-[var(--muted-foreground)]">None</span>'}
             </div>
           </div>
           <details class="math-app rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)]/60 p-2 text-[var(--muted-foreground)] opacity-85 hover:opacity-100 transition">
             <summary class="cursor-pointer select-none flex items-center justify-between gap-2 hover:text-[var(--foreground)]">
-              <span><span class="chev mr-1">▸</span>Приложение: JIT-математика (Арфкен 7/6)</span>
+              <span><span class="chev mr-1">▸</span>Appendix: JIT Math (Arfken 7th/6th)</span>
               <span class="font-mono text-xs">${m.math.join(', ')}</span>
             </summary>
             <div class="pt-2 mt-1.5 border-t border-dashed border-[var(--border)] space-y-1.5 leading-snug">
               ${(() => {
                 const arf = MOD_ARFKEN[m.id];
                 return arf ? `
-                  <div><b class="text-[var(--foreground)]">Арфкен 7-е изд.:</b> ${arf[0]}</div>
-                  <div><b class="text-[var(--foreground)]">Арфкен 6-е изд.:</b> ${arf[1]}</div>
+                  <div><b class="text-[var(--foreground)]">Arfken 7th ed.:</b> ${arf[0]}</div>
+                  <div><b class="text-[var(--foreground)]">Arfken 6th ed.:</b> ${arf[1]}</div>
                   <div>${arf[2]}</div>
                 ` : '';
               })()}
@@ -1428,11 +1428,11 @@
               </div>
             </div>
           </details>
-          ${m.gates?.length ? `<div class="p-2 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"><b>Уточнения:</b> ${m.gates.join('; ')}</div>` : ''}
+          ${m.gates?.length ? `<div class="p-2 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"><b>Topic gates:</b> ${m.gates.join('; ')}</div>` : ''}
           ${minDag.length ? `<div class="text-[var(--muted-foreground)]">min DAG: <span class="font-mono text-[var(--foreground)]">${minDag.join(' → ')} → ${m.id}</span></div>` : ''}
           ${outCross.length ? `
             <div>
-              <div class="font-medium mb-1">Междоменные выходы модуля (${outCross.length}):</div>
+              <div class="font-medium mb-1">Cross-domain outgoing links (${outCross.length}):</div>
               <div class="flex flex-wrap gap-1">
                 ${outCross.map(e => `<button data-jump="${e.to}" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--warning)] font-mono cursor-pointer">${e.to} (${e.type})</button>`).join('')}
               </div>
@@ -1485,7 +1485,7 @@
             : d.isOverlay
               ? 'bg-[var(--background)] text-[var(--foreground)] border-dashed border-[var(--chart-2)] hover:border-[var(--primary)]'
               : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
-        }">${d.short}${d.isOverlay ? ' [надслой]' : ''}</button>`;
+        }">${d.short}${d.isOverlay ? ' [overlay]' : ''}</button>`;
       }).join('');
       picker.querySelectorAll('button').forEach(b => b.onclick = () => { state.tierDomain = b.dataset.td; renderTierView(); });
 
@@ -1497,31 +1497,31 @@
       const t3 = allTopics.filter(x => x.topic.tiers.includes('L3'));
 
       document.getElementById('domainSummary').innerHTML =
-        `<b style="color:${dom.color}">${dom.name}</b> (${dom.role}): <b>${dMods.length}</b> модулей, <b>${allTopics.length}</b> тем — ` +
-        `входят в <b>L1 (Ядро области)</b>: <b>${t1.length}</b> · в <b>L2 (Междоменные мосты)</b>: <b>${t2.length}</b> · в <b>L3 (Смежные науки)</b>: <b>${t3.length}</b>.`;
+        `<b style="color:${dom.color}">${dom.name}</b> (${dom.role}): <b>${dMods.length}</b> modules, <b>${allTopics.length}</b> topics — ` +
+        `in <b>L1 (Domain core)</b>: <b>${t1.length}</b> · in <b>L2 (Cross-domain bridges)</b>: <b>${t2.length}</b> · in <b>L3 (Adjacent sciences)</b>: <b>${t3.length}</b>.`;
 
       const dArf = DOMAIN_ARFKEN[dom.id];
       const dMathEl = document.getElementById('domainMathAppendix');
       dMathEl.innerHTML = `
         <details class="math-app rounded-lg border border-dashed border-[var(--border)] bg-[var(--background)]/60 p-2.5 text-xs text-[var(--muted-foreground)] opacity-85 hover:opacity-100 transition">
           <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 hover:text-[var(--foreground)]">
-            <span><span class="chev mr-1">▸</span>Приложение: JIT-математика для области «${dom.short}» (Арфкен 7/6 изд., VERIFIED_SOURCE)</span>
-            <span class="font-mono text-xs">${dMods.length} модулей</span>
+            <span><span class="chev mr-1">▸</span>Appendix: JIT Math for “${dom.short}” (Arfken 7th/6th ed.)</span>
+            <span class="font-mono text-xs">${dMods.length} modules</span>
           </summary>
           <div class="pt-2.5 mt-2 border-t border-dashed border-[var(--border)] space-y-2.5">
             <div class="space-y-1">
-              <div><b class="text-[var(--foreground)]">Сводно (Арфкен 7-е изд.):</b> ${dArf.a7}</div>
-              <div><b class="text-[var(--foreground)]">Сводно (Арфкен 6-е изд.):</b> ${dArf.a6}</div>
+              <div><b class="text-[var(--foreground)]">Summary (Arfken 7th ed.):</b> ${dArf.a7}</div>
+              <div><b class="text-[var(--foreground)]">Summary (Arfken 6th ed.):</b> ${dArf.a6}</div>
               <div>${dArf.note}</div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs border-collapse">
                 <thead>
                   <tr class="bg-[var(--card)] text-left text-[var(--foreground)]">
-                    <th class="p-1.5 border border-[var(--border)]">Модуль</th>
-                    <th class="p-1.5 border border-[var(--border)]">Арфкен 7-е изд.</th>
-                    <th class="p-1.5 border border-[var(--border)]">Арфкен 6-е изд.</th>
-                    <th class="p-1.5 border border-[var(--border)]">Зачем нужно физику</th>
+                    <th class="p-1.5 border border-[var(--border)]">Module</th>
+                    <th class="p-1.5 border border-[var(--border)]">Arfken 7th ed.</th>
+                    <th class="p-1.5 border border-[var(--border)]">Arfken 6th ed.</th>
+                    <th class="p-1.5 border border-[var(--border)]">Physics focus</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1554,14 +1554,14 @@
 
       if (state.tierMode === 'cols') {
         const cols = [
-          { code: 'L1', title: 'Уровень 1 — Ядро области', sub: 'Опорные темы внутри данного раздела основной физики', list: t1, accent: 'var(--success)' },
-          { code: 'L2', title: 'Уровень 2 — Мосты в другие разделы', sub: 'Темы, напрямую востребованные в других разделах физики', list: t2, accent: 'var(--warning)' },
-          { code: 'L3', title: 'Уровень 3 — Вход в смежные науки', sub: 'Темы для квантовой химии, биофизики, фотоники, ФТТ и др.', list: t3, accent: 'var(--primary)' },
+          { code: 'L1', title: 'Tier L1 — Domain Core', sub: 'Foundational topics inside this core physics domain', list: t1, accent: 'var(--success)' },
+          { code: 'L2', title: 'Tier L2 — Cross-Domain Bridges', sub: 'Topics directly required in other physics domains', list: t2, accent: 'var(--warning)' },
+          { code: 'L3', title: 'Tier L3 — Adjacent Science Gateways', sub: 'Topics feeding quantum chemistry, biophysics, photonics, CM, etc.', list: t3, accent: 'var(--primary)' },
         ];
         colsEl.innerHTML = cols.map(c => `
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
             <div class="border-b border-[var(--border)] pb-2">
-              <div class="text-xs font-semibold" style="color:${c.accent}">${c.title} (${c.list.length} тем)</div>
+              <div class="text-xs font-semibold" style="color:${c.accent}">${c.title} (${c.list.length} topics)</div>
               <div class="text-xs text-[var(--muted-foreground)]">${c.sub}</div>
             </div>
             <div class="space-y-2">
@@ -1586,7 +1586,7 @@
                     </div>
                   </div>
                 `;
-              }).join('') : '<div class="text-xs text-[var(--muted-foreground)]">Нет тем на этом уровне.</div>'}
+              }).join('') : '<div class="text-xs text-[var(--muted-foreground)]">No topics in this tier.</div>'}
             </div>
           </div>
         `).join('');
@@ -1598,12 +1598,12 @@
           <thead>
             <tr class="bg-[var(--background)] text-left">
               <th class="p-2 border border-[var(--border)]">✓</th>
-              <th class="p-2 border border-[var(--border)]">Тема</th>
-              <th class="p-2 border border-[var(--border)] text-center">L1 Ядро</th>
-              <th class="p-2 border border-[var(--border)] text-center">L2 Мост</th>
-              <th class="p-2 border border-[var(--border)] text-center">L3 Смеж.</th>
-              <th class="p-2 border border-[var(--border)]">Куда ведёт (другие разделы физики)</th>
-              <th class="p-2 border border-[var(--border)]">Срезы осн. физики / Смежные науки</th>
+              <th class="p-2 border border-[var(--border)]">Topic</th>
+              <th class="p-2 border border-[var(--border)] text-center">L1 Core</th>
+              <th class="p-2 border border-[var(--border)] text-center">L2 Bridge</th>
+              <th class="p-2 border border-[var(--border)] text-center">L3 Adj.</th>
+              <th class="p-2 border border-[var(--border)]">Bridges to (other physics domains)</th>
+              <th class="p-2 border border-[var(--border)]">Core Tracks / Adjacent Sciences</th>
             </tr>
           </thead>
           <tbody>
@@ -1666,7 +1666,7 @@
       tbl.innerHTML = `
         <thead>
           <tr>
-            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Источник ↓ / Потребитель →</th>
+            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Source ↓ / Consumer →</th>
             ${matDomains.map(d => `<th class="p-2 text-center border border-[var(--border)] bg-[var(--background)] font-mono" style="color:${d.color}">${d.id}</th>`).join('')}
           </tr>
         </thead>
@@ -1703,7 +1703,7 @@
         const items = counts[state.matrixCell];
         detail.innerHTML = `
           <div class="font-medium text-[var(--foreground)] mb-2">
-            Переходы: <span style="color:${domById[from].color}">${domById[from].name}</span> → <span style="color:${domById[to].color}">${domById[to].name}</span> (${items.length}):
+            Transitions: <span style="color:${domById[from].color}">${domById[from].name}</span> → <span style="color:${domById[to].color}">${domById[to].name}</span> (${items.length}):
           </div>
           <div class="flex flex-wrap gap-1.5">
             ${items.map(x => `<button data-jump="${x.src}" class="px-2 py-1 rounded border ${x.type === 'hard' ? 'border-[var(--primary)]' : 'border-dashed border-[var(--warning)]'} bg-[var(--card)] text-[var(--foreground)] font-mono cursor-pointer">${x.src} → ${x.dst} <span class="text-[var(--muted-foreground)]">(${x.type})</span></button>`).join('')}
@@ -1726,7 +1726,7 @@
       atbl.innerHTML = `
         <thead>
           <tr>
-            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Раздел физики ↓ / Смежная область →</th>
+            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Physics Domain ↓ / Adjacent Area →</th>
             ${ADJACENT_AREAS.map(a => `<th class="p-2 text-center border border-[var(--border)] bg-[var(--background)]">${a.name}</th>`).join('')}
           </tr>
         </thead>
@@ -1761,7 +1761,7 @@
         const list = adjCounts[state.adjMatrixCell];
         adetail.innerHTML = `
           <div class="font-medium text-[var(--foreground)] mb-2">
-            Темы из <span style="color:${domById[dId].color}">${domById[dId].name}</span> для смежной области «${adjById[aId].name}» (${list.length}):
+            Topics from <span style="color:${domById[dId].color}">${domById[dId].name}</span> feeding “${adjById[aId].name}” (${list.length}):
           </div>
           <div class="space-y-1">
             ${list.map(({mod, topic}) => `
@@ -1780,9 +1780,9 @@
       mtbl.innerHTML = `
         <thead>
           <tr>
-            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Инструмент</th>
-            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Арфкен 7-е изд.</th>
-            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Арфкен 6-е изд.</th>
+            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Math Tool</th>
+            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Arfken 7th ed.</th>
+            <th class="p-2 text-left border border-[var(--border)] bg-[var(--background)]">Arfken 6th ed.</th>
             ${matDomains.map(d => `<th class="p-2 text-center border border-[var(--border)] bg-[var(--background)] font-mono" style="color:${d.color}">${d.id}</th>`).join('')}
           </tr>
         </thead>
